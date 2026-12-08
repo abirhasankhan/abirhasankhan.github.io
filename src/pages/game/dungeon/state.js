@@ -11,7 +11,7 @@ const STATS = {
 	slime: { hp: 2, speed: 2.7, reach: 1.0, damage: 8, cooldown: 1.0, sight: 7, radius: 0.55 },
 	imp: { hp: 2, speed: 3.5, reach: 1.0, damage: 8, cooldown: 0.9, sight: 9, radius: 0.45 },
 	golem: { hp: 8, speed: 1.6, reach: 1.7, damage: 20, cooldown: 1.6, sight: 7, radius: 0.9 },
-	dragon: { hp: 30, speed: 1.3, reach: 3.4, damage: 15, cooldown: 1.5, sight: 30, radius: 2.2 },
+	dragon: { hp: 18, speed: 1.1, reach: 3.4, damage: 10, cooldown: 2, sight: 30, radius: 2.2 },
 };
 
 export function createSave() {

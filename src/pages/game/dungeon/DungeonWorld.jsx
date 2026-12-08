@@ -786,14 +786,14 @@ export default function DungeonWorld({ save, paused, apiRef, onHud, onExit, onCo
 					}
 					if (e.stateT <= 0) {
 						e.state = "windup";
-						e.stateT = 0.9;
+						e.stateT = 1.4;
 						toast("Ignarok roars! Get out of the way!");
 					}
 				} else if (e.state === "windup") {
 					e.facing = lerpAngle(e.facing, face, 1 - Math.exp(-dt * 6));
 					if (e.stateT <= 0) {
 						e.state = "fire";
-						e.stateT = 1.6;
+						e.stateT = 1.3;
 						e.tick = 0;
 					}
 				} else if (e.state === "fire") {
@@ -809,12 +809,12 @@ export default function DungeonWorld({ save, paused, apiRef, onHud, onExit, onCo
 						along < BREATH_END &&
 						across < BREATH_WIDTH + along * BREATH_SPREAD;
 					if (e.tick <= 0 && burning) {
-						e.tick = 0.4;
-						hurtPlayer(14);
+						e.tick = 0.5;
+						hurtPlayer(8);
 					}
 					if (e.stateT <= 0) {
 						e.state = "stalk";
-						e.stateT = 3.5 + Math.random() * 2;
+						e.stateT = 5 + Math.random() * 2;
 					}
 				}
 				continue;
