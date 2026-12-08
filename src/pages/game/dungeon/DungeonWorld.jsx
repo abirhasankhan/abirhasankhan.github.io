@@ -29,8 +29,12 @@ const CREATURES = { ghost: Ghost, slime: Slime, imp: Imp, golem: Golem, dragon: 
 const SPEED = 5.2;
 const ATTACK_COOLDOWN = 0.42;
 const ATTACK_RANGE = 1.7;
-const BREATH_LENGTH = 9;
-const BREATH_ANGLE = 0.5;
+// The fire covers a widening strip in front of the dragon, from just in front
+// of his chest to BREATH_END, BREATH_WIDTH wide at the start
+const BREATH_START = 1.5;
+const BREATH_END = 13;
+const BREATH_WIDTH = 1;
+const BREATH_SPREAD = 0.2;
 
 const tmp = new THREE.Vector3();
 
@@ -664,6 +668,10 @@ export default function DungeonWorld({ save, paused, apiRef, onHud, onExit, onCo
 						e.aggro = false;
 						e.hp = e.maxHp;
 						e.pos.copy(e.home);
+						e.knock.set(0, 0, 0);
+						e.cd = 0;
+						e.state = "stalk";
+						e.stateT = 3;
 					}
 				});
 				say("defeated");
@@ -791,14 +799,16 @@ export default function DungeonWorld({ save, paused, apiRef, onHud, onExit, onCo
 				} else if (e.state === "fire") {
 					e.facing = lerpAngle(e.facing, face, 1 - Math.exp(-dt * 0.8));
 					e.tick -= dt;
-					// Inside the cone of flame?
-					const mx = e.pos.x + Math.sin(e.facing) * 3.5;
-					const mz = e.pos.z + Math.cos(e.facing) * 3.5;
-					const fx = p.pos.x - mx;
-					const fz = p.pos.z - mz;
-					const fd = Math.hypot(fx, fz);
-					const off = Math.abs(lerpAngle(0, Math.atan2(fx, fz) - e.facing, 1));
-					if (e.tick <= 0 && fd < BREATH_LENGTH && off < BREATH_ANGLE) {
+					// Inside the flames? Measure along and across the dragon's facing
+					const fx = Math.sin(e.facing);
+					const fz = Math.cos(e.facing);
+					const along = dx * fx + dz * fz;
+					const across = Math.abs(dx * fz - dz * fx);
+					const burning =
+						along > BREATH_START &&
+						along < BREATH_END &&
+						across < BREATH_WIDTH + along * BREATH_SPREAD;
+					if (e.tick <= 0 && burning) {
 						e.tick = 0.4;
 						hurtPlayer(14);
 					}
@@ -836,6 +846,22 @@ export default function DungeonWorld({ save, paused, apiRef, onHud, onExit, onCo
 					a.pos.z -= (dz / d) * push;
 					b.pos.x += (dx / d) * push;
 					b.pos.z += (dz / d) * push;
+				}
+			}
+		}
+
+		// The player can't walk into the big creatures
+		if (p.deadT <= 0) {
+			for (const e of save.enemies) {
+				if (e.dead || e.radius < 0.8) continue;
+				const dx = p.pos.x - e.pos.x;
+				const dz = p.pos.z - e.pos.z;
+				const d = Math.hypot(dx, dz);
+				const min = e.radius + 0.4;
+				if (d < min) {
+					const nx = d > 0.001 ? dx / d : 1;
+					const nz = d > 0.001 ? dz / d : 0;
+					step(save, p.pos, nx * (min - d), nz * (min - d), 0.4);
 				}
 			}
 		}

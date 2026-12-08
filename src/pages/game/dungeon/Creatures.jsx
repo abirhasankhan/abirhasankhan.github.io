@@ -36,6 +36,7 @@ function Creature({ e, barY, children, onPick }) {
 						color: o.material.emissive.clone(),
 						intensity: o.material.emissiveIntensity,
 						opacity: o.material.opacity,
+						transparent: o.material.transparent,
 					});
 				}
 			});
@@ -45,7 +46,13 @@ function Creature({ e, barY, children, onPick }) {
 		for (const it of materials.current) {
 			it.m.emissive.copy(it.color).lerp(WHITE, flash);
 			it.m.emissiveIntensity = it.intensity + flash * 1.5;
-			it.m.transparent = true;
+			// Only see-through while fading out: always-transparent solid
+			// parts draw in the wrong order and the body looks glitchy
+			const transparent = it.transparent || fade < 1;
+			if (it.m.transparent !== transparent) {
+				it.m.transparent = transparent;
+				it.m.needsUpdate = true;
+			}
 			it.m.opacity = it.opacity * fade;
 		}
 		const s = e.dead ? 1 + e.deathT * 0.6 : 1 + flash * 0.12;
@@ -346,8 +353,14 @@ export function Dragon({ e, onPick }) {
 		if (breathing) {
 			flameState.forEach((f, i) => {
 				f.age = (f.age + delta * 1.6) % 1;
-				const d = 1 + f.age * 8;
-				dummy.position.set(f.spread[0] * f.age * 4, 3.8 - f.age * 3 + f.spread[1] * f.age, 3.6 + d);
+				// From the mouth, down to the ground in front of the dragon,
+				// then rolling along it (matches the damage zone in DungeonWorld)
+				const drop = Math.min(1, f.age * 3);
+				dummy.position.set(
+					f.spread[0] * (0.6 + f.age * 4),
+					0.4 + (1 - drop) * 3.4 + f.spread[1] * 0.6,
+					3.8 + f.age * 8.5,
+				);
 				dummy.scale.setScalar(0.25 + f.age * 0.9);
 				dummy.updateMatrix();
 				flames.current.setMatrixAt(i, dummy.matrix);
