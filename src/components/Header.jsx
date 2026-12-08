@@ -91,6 +91,18 @@ const Navigation = ({
 							),
 						)}
 
+						{/* Game mode */}
+						<a
+							href="/#/play"
+							className={`font-mono font-bold px-2 py-0.5 rounded border transition-all duration-300 transform hover:scale-110 ${
+								darkMode
+									? "border-green-400 text-green-300 hover:bg-green-400/10"
+									: "border-purple-500 text-purple-700 hover:bg-purple-100"
+							}`}
+						>
+							[PLAY ▶]
+						</a>
+
 						{/* Works dropdown */}
 						<div ref={worksRef} className="relative">
 							<button
@@ -242,6 +254,16 @@ const Navigation = ({
 								</button>
 							),
 						)}
+
+						{/* Game mode */}
+						<a
+							href="/#/play"
+							className={`text-left px-2 py-1 rounded font-bold ${
+								darkMode ? "hover:bg-gray-800" : "hover:bg-purple-100"
+							}`}
+						>
+							PLAY ▶
+						</a>
 
 						{/* Works accordion */}
 						<div>

@@ -37,4 +37,9 @@ export default [
       ],
     },
   },
+  {
+    // react-three-fiber props (args, position, castShadow, ...) are valid here
+    files: ['src/pages/game/**/*.jsx'],
+    rules: { 'react/no-unknown-property': 'off' },
+  },
 ]

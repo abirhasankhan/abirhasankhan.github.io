@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Github, Linkedin, Mail } from "lucide-react";
+import { Github, Linkedin, Mail, Gamepad2 } from "lucide-react";
 
 const fullName = "MD. ABIR HASAN KHAN";
 
@@ -176,6 +176,15 @@ const HeroSection = ({ darkMode, scrollToSection }) => {
 					<div className="flex flex-wrap justify-center gap-4">
 						{[
 							{
+								href: "/#/play",
+								icon: Gamepad2,
+								text: "[PLAY GAME]",
+								color: darkMode
+									? "text-cyan-300"
+									: "text-white",
+								sameTab: true,
+							},
+							{
 								href: "https://github.com/abirhasankhan",
 								icon: Github,
 								text: "[GITHUB]",
@@ -229,9 +238,11 @@ const HeroSection = ({ darkMode, scrollToSection }) => {
 								href={btn.href}
 								onClick={btn.action}
 								download={btn.download ? "AbirkhanCV.pdf" : undefined}
-								target={btn.href ? "_blank" : undefined}
+								target={btn.href && !btn.sameTab ? "_blank" : undefined}
 								rel={
-									btn.href ? "noopener noreferrer" : undefined
+									btn.href && !btn.sameTab
+										? "noopener noreferrer"
+										: undefined
 								}
 								className={`flex items-center px-4 py-2 sm:px-6 sm:py-3 rounded-lg shadow-lg font-mono transition transform hover:scale-110 hover:rotate-3 duration-300 ${
 									darkMode
