@@ -33,7 +33,7 @@ const night = {
 };
 
 const day = {
-	water: "#7dd3fc",
+	water: "#3b9ad9",
 	sand: "#fde68a",
 	grass: "#86efac",
 	path: "#e7e5e4",

@@ -3,11 +3,21 @@
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Canvas } from "@react-three/fiber";
-import { Moon, Sun, X, Home } from "lucide-react";
+import {
+	Cloud,
+	CloudLightning,
+	CloudRain,
+	Home,
+	Moon,
+	Snowflake,
+	Sun,
+	X,
+} from "lucide-react";
 
 import World from "./World";
 import { ZONES } from "./zones";
-import { palette } from "./palette";
+import { REGIONS } from "./worldmap";
+import Minimap from "./Minimap";
 import {
 	ProfileCards,
 	SkillArsenal,
@@ -17,6 +27,31 @@ import ProjectsSection from "../../components/ProjectsSection";
 import ContactSection from "../../components/ContactSection";
 
 // What each building shows when entered
+const WEATHER = {
+	clear: { label: "Clear", icon: <Cloud size={16} /> },
+	rain: { label: "Rain", icon: <CloudRain size={16} /> },
+	storm: { label: "Storm", icon: <CloudLightning size={16} /> },
+	snow: { label: "Snow", icon: <Snowflake size={16} /> },
+};
+
+function formatClock(hour) {
+	const h = Math.floor(hour);
+	const m = Math.floor((hour - h) * 6) * 10;
+	return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+}
+
+// Smaller map on phones
+function useMapSize() {
+	const get = () => (window.innerWidth < 640 ? 112 : 150);
+	const [size, setSize] = useState(get);
+	useEffect(() => {
+		const onResize = () => setSize(get());
+		window.addEventListener("resize", onResize);
+		return () => window.removeEventListener("resize", onResize);
+	}, []);
+	return size;
+}
+
 const PANELS = {
 	profile: ({ darkMode }) => (
 		<>
@@ -83,13 +118,40 @@ function ZonePanel({ zone, darkMode, onClose }) {
 }
 
 export default function GamePage() {
-	const [darkMode, setDarkMode] = useState(true);
+	// Follows the in-game clock: the HUD goes dark at night
+	const [darkMode, setDarkMode] = useState(false);
+	const [clock, setClock] = useState(9);
+	const [weather, setWeather] = useState("clear");
+	const [region, setRegion] = useState("village");
+	const [discovered, setDiscovered] = useState(() => new Set(["village"]));
+	const [toast, setToast] = useState(null);
 	const [nearZone, setNearZone] = useState(null);
 	const [openZone, setOpenZone] = useState(null);
 	const [visited, setVisited] = useState(() => new Set());
 	const [showHelp, setShowHelp] = useState(true);
 	const worldApi = useRef(null);
-	const pal = palette(darkMode);
+	const mapSize = useMapSize();
+
+	const handleClock = useCallback((hour, night) => {
+		setClock(hour);
+		setDarkMode(night);
+	}, []);
+
+	const handleRegion = useCallback((id) => {
+		setRegion(id);
+		setDiscovered((prev) => {
+			if (prev.has(id)) return prev;
+			setToast(id);
+			return new Set(prev).add(id);
+		});
+	}, []);
+
+	// Hide the discovery banner after a few seconds
+	useEffect(() => {
+		if (!toast) return;
+		const timer = setTimeout(() => setToast(null), 3500);
+		return () => clearTimeout(timer);
+	}, [toast]);
 
 	const enterZone = useCallback((id) => {
 		setOpenZone(id);
@@ -146,14 +208,14 @@ export default function GamePage() {
 	return (
 		<div
 			className="fixed inset-0 overflow-hidden select-none"
-			style={{ background: pal.background }}
+			style={{ background: darkMode ? "#0b1324" : "#8fd3f4" }}
 		>
 			<Canvas
 				shadows
 				orthographic
 				dpr={[1, 2]}
 				gl={{ alpha: true, antialias: true }}
-				camera={{ position: [16, 16, 17.6], zoom: 40, near: 0.1, far: 200 }}
+				camera={{ position: [16, 16, 17.6], zoom: 40, near: 0.1, far: 400 }}
 			>
 				{/* Models stream in; the HUD is usable meanwhile */}
 				<Suspense fallback={null}>
@@ -164,6 +226,9 @@ export default function GamePage() {
 						apiRef={worldApi}
 						onNear={setNearZone}
 						onEnter={enterZone}
+						onClock={handleClock}
+						onWeather={setWeather}
+						onRegion={handleRegion}
 					/>
 				</Suspense>
 			</Canvas>
@@ -175,18 +240,30 @@ export default function GamePage() {
 						{"<"}ABIR_KHAN{"/>"} WORLD
 					</div>
 					<div className="text-[10px] sm:text-xs opacity-80">
-						Explored {visited.size}/{ZONES.length}
-						{explored && " · 🏆 Explorer"}
+						Explored {visited.size}/{ZONES.length} · Regions {discovered.size}/
+						{Object.keys(REGIONS).length}
+						{explored && " · 🏆"}
 					</div>
 				</div>
-				<div className="pointer-events-auto flex gap-2">
+				<div className="pointer-events-auto flex flex-col items-end gap-2">
+				<div className="flex gap-2">
 					<button
-						onClick={() => setDarkMode((d) => !d)}
-						className={`p-2 rounded-lg border-2 ${chipButton}`}
-						aria-label={darkMode ? "Switch to day" : "Switch to night"}
-						title={darkMode ? "Day" : "Night"}
+						onClick={() => worldApi.current?.skipTime()}
+						className={`flex items-center gap-1.5 px-2.5 py-2 rounded-lg border-2 text-xs sm:text-sm font-bold ${chipButton}`}
+						aria-label={darkMode ? "Skip to morning" : "Skip to night"}
+						title={darkMode ? "Skip to morning" : "Skip to night"}
 					>
-						{darkMode ? <Sun size={18} /> : <Moon size={18} />}
+						{darkMode ? <Moon size={16} /> : <Sun size={16} />}
+						{formatClock(clock)}
+					</button>
+					<button
+						onClick={() => worldApi.current?.cycleWeather()}
+						className={`flex items-center gap-1.5 px-2.5 py-2 rounded-lg border-2 text-xs sm:text-sm font-bold ${chipButton}`}
+						aria-label={`Weather: ${WEATHER[weather].label}. Change weather`}
+						title="Change weather"
+					>
+						{WEATHER[weather].icon}
+						<span className="hidden sm:inline">{WEATHER[weather].label}</span>
 					</button>
 					<Link
 						to="/"
@@ -196,16 +273,46 @@ export default function GamePage() {
 						<span className="hidden sm:inline">[CLASSIC VIEW]</span>
 					</Link>
 				</div>
+				<Minimap
+					api={worldApi}
+					discovered={discovered}
+					size={mapSize}
+					dark={darkMode}
+				/>
+				<div
+					className={`px-2 py-0.5 rounded border text-[10px] sm:text-xs font-bold ${chip}`}
+				>
+					{REGIONS[region].emoji} {REGIONS[region].name}
+				</div>
+				</div>
 			</div>
+
+			{/* New region banner */}
+			{toast && (
+				<div className="absolute top-20 left-1/2 -translate-x-1/2 z-30 pointer-events-none font-mono text-center">
+					<div
+						className={`px-5 py-2 rounded-lg border-2 shadow-xl animate-bounce ${chip}`}
+					>
+						<div className="text-[10px] tracking-widest opacity-80">
+							NEW REGION DISCOVERED
+						</div>
+						<div className="text-base sm:text-xl font-bold">
+							{REGIONS[toast].emoji} {REGIONS[toast].name.toUpperCase()}
+						</div>
+					</div>
+				</div>
+			)}
 
 			{/* Controls hint */}
 			{showHelp && !openZone && !near && (
 				<div
 					className={`absolute bottom-28 sm:bottom-24 left-1/2 -translate-x-1/2 z-30 w-[90%] sm:w-auto px-4 py-2 rounded-lg border-2 font-mono text-xs sm:text-sm text-center ${chip}`}
 				>
-					<span className="hidden sm:inline">WASD / arrow keys or click to move · </span>
-					<span className="sm:hidden">Tap to move · </span>
-					walk up to a building and press [E] or tap it
+					<span className="hidden sm:inline">
+						WASD / arrows or click to move · Shift to run · click the map to travel ·{" "}
+					</span>
+					<span className="sm:hidden">Tap to move · tap the map to travel · </span>
+					walk up to a building and press [E]
 				</div>
 			)}
 

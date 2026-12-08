@@ -49,6 +49,69 @@ export function Model({ name, ...props }) {
 	);
 }
 
+// Many copies of one model in a single draw call per part, for forests and
+// grass. Each item is { x, y, z, rot, s }.
+export function InstancedModel({ name, items, scale = 1, castShadow = true }) {
+	const { scene } = useGLTF(MODELS[name]);
+	const parts = useMemo(() => {
+		scene.updateMatrixWorld(true);
+		const box = new THREE.Box3().setFromObject(scene);
+		const centre = box.getCenter(new THREE.Vector3());
+		const offset = new THREE.Matrix4().makeTranslation(-centre.x, -box.min.y, -centre.z);
+		const list = [];
+		scene.traverse((o) => {
+			if (o.isMesh) {
+				list.push({
+					geometry: o.geometry,
+					material: o.material,
+					matrix: offset.clone().multiply(o.matrixWorld),
+				});
+			}
+		});
+		return list;
+	}, [scene]);
+
+	return parts.map((part, i) => (
+		<InstancedPart
+			key={i}
+			part={part}
+			items={items}
+			scale={scale}
+			castShadow={castShadow}
+		/>
+	));
+}
+
+const tmpMatrix = new THREE.Matrix4();
+const tmpQuat = new THREE.Quaternion();
+const tmpPos = new THREE.Vector3();
+const tmpScale = new THREE.Vector3();
+const UP = new THREE.Vector3(0, 1, 0);
+
+function InstancedPart({ part, items, scale, castShadow }) {
+	const ref = useRef();
+	useEffect(() => {
+		const mesh = ref.current;
+		items.forEach((it, i) => {
+			tmpPos.set(it.x, it.y, it.z);
+			tmpQuat.setFromAxisAngle(UP, it.rot);
+			tmpScale.setScalar(it.s * scale);
+			tmpMatrix.compose(tmpPos, tmpQuat, tmpScale).multiply(part.matrix);
+			mesh.setMatrixAt(i, tmpMatrix);
+		});
+		mesh.instanceMatrix.needsUpdate = true;
+		mesh.computeBoundingSphere();
+	}, [items, part, scale]);
+	return (
+		<instancedMesh
+			ref={ref}
+			args={[part.geometry, part.material, items.length]}
+			castShadow={castShadow}
+			receiveShadow
+		/>
+	);
+}
+
 // The player model: idle when standing, walking when moving
 export function Character({ moving }) {
 	const { scene, animations } = useGLTF(MODELS.character);
