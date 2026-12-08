@@ -1,12 +1,13 @@
 // The 3D island for the /play page: terrain, buildings, scenery, the player
-// character and the isometric camera that follows it. Everything is built
-// from simple shapes in code, so there are no model files to load.
+// character and the isometric camera that follows it. Buildings, trees and
+// the player are glTF models (see models.jsx); the ground is built in code.
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { Html } from "@react-three/drei";
 import * as THREE from "three";
 import { ZONES, WALK_RADIUS, INTERACT_RANGE, approachPoint } from "./zones";
 import { palette } from "./palette";
+import { Character, Model } from "./models";
 
 const CAMERA_OFFSET = new THREE.Vector3(16, 16, 16);
 const SPEED = 5.5;
@@ -86,7 +87,16 @@ function useScenery() {
 			if (rocks.some((t) => Math.hypot(x - t.x, z - t.z) < 1.5)) continue;
 			rocks.push({ x, z, s: 0.25 + rand() * 0.35, rot: rand() * Math.PI });
 		}
-		return { trees, rocks };
+		const tufts = [];
+		for (let i = 0; i < 400 && tufts.length < 40; i++) {
+			const a = rand() * Math.PI * 2;
+			const r = 3 + rand() * 9;
+			const x = Math.cos(a) * r;
+			const z = Math.sin(a) * r;
+			if (!clearOfBuildings(x, z, 0.6)) continue;
+			tufts.push({ x, z, s: 0.9 + rand() * 0.8, rot: rand() * Math.PI });
+		}
+		return { trees, rocks, tufts };
 	}, []);
 }
 
@@ -149,21 +159,10 @@ function Plaza({ pal }) {
 					<meshStandardMaterial color={pal.path} />
 				</mesh>
 			))}
-			{/* Lantern */}
-			<mesh position={[0, 1, 0]} castShadow>
-				<cylinderGeometry args={[0.07, 0.09, 2, 6]} />
-				<meshStandardMaterial color={pal.wood} />
-			</mesh>
-			<mesh position={[0, 2.15, 0]}>
-				<octahedronGeometry args={[0.28]} />
-				<meshStandardMaterial
-					color={pal.window}
-					emissive={pal.window}
-					emissiveIntensity={pal.glow * 1.5}
-				/>
-			</mesh>
+			{/* Fountain */}
+			<Model name="fountain" scale={2.2} position={[0, 0.02, 0]} />
 			<pointLight
-				position={[0, 2.2, 0]}
+				position={[0, 2, 0]}
 				color="#fbbf24"
 				intensity={pal.lantern}
 				distance={10}
@@ -173,31 +172,14 @@ function Plaza({ pal }) {
 	);
 }
 
-function Tree({ t, pal }) {
+function Tree({ t }) {
 	return (
-		<group position={[t.x, 0, t.z]} rotation={[0, t.rot, 0]} scale={t.s}>
-			<mesh position={[0, 0.45, 0]} castShadow>
-				<cylinderGeometry args={[0.12, 0.18, 0.9, 6]} />
-				<meshStandardMaterial color={pal.trunk} flatShading />
-			</mesh>
-			{t.kind === "pine" ? (
-				<>
-					<mesh position={[0, 1.3, 0]} castShadow>
-						<coneGeometry args={[0.8, 1.3, 7]} />
-						<meshStandardMaterial color={pal.leaf} flatShading />
-					</mesh>
-					<mesh position={[0, 2, 0]} castShadow>
-						<coneGeometry args={[0.58, 1.05, 7]} />
-						<meshStandardMaterial color={pal.leaf2} flatShading />
-					</mesh>
-				</>
-			) : (
-				<mesh position={[0, 1.45, 0]} castShadow>
-					<icosahedronGeometry args={[0.8, 0]} />
-					<meshStandardMaterial color={pal.leaf} flatShading />
-				</mesh>
-			)}
-		</group>
+		<Model
+			name="tree"
+			position={[t.x, 0, t.z]}
+			rotation={[0, t.rot, 0]}
+			scale={t.s * 1.5}
+		/>
 	);
 }
 
@@ -218,150 +200,35 @@ function Rock({ r, pal }) {
 
 // ── Buildings ───────────────────────────────────────────────────────────────
 
-function Glow({ pal, ...props }) {
-	return (
-		<mesh {...props}>
-			<boxGeometry args={[0.6, 0.6, 0.05]} />
-			<meshStandardMaterial
-				color={pal.window}
-				emissive={pal.window}
-				emissiveIntensity={pal.glow}
-			/>
-		</mesh>
-	);
+// Profile: a cosy cabin with a fenced yard
+function CharacterHouse() {
+	return <Model name="house" scale={2.5} rotation={[0, Math.PI / 2, 0]} />;
 }
 
-function CharacterHouse({ pal }) {
+// Experience: a guild gate with banners, a trophy and a weapon rack
+function QuestBoard() {
 	return (
 		<>
-			<mesh position={[0, 1.1, 0]} castShadow receiveShadow>
-				<boxGeometry args={[3, 2.2, 2.8]} />
-				<meshStandardMaterial color={pal.wall} flatShading />
-			</mesh>
-			<mesh position={[0, 2.95, 0]} rotation={[0, Math.PI / 4, 0]} castShadow>
-				<coneGeometry args={[2.6, 1.5, 4]} />
-				<meshStandardMaterial color={pal.roof} flatShading />
-			</mesh>
-			<mesh position={[0.8, 3.1, -0.5]} castShadow>
-				<boxGeometry args={[0.4, 0.9, 0.4]} />
-				<meshStandardMaterial color={pal.rock} />
-			</mesh>
-			<mesh position={[0, 0.65, 1.41]}>
-				<boxGeometry args={[0.8, 1.3, 0.06]} />
-				<meshStandardMaterial color={pal.wood} />
-			</mesh>
-			<Glow pal={pal} position={[-0.95, 1.4, 1.41]} />
-			<Glow pal={pal} position={[0.95, 1.4, 1.41]} />
-			<Glow pal={pal} position={[1.51, 1.4, 0]} rotation={[0, Math.PI / 2, 0]} />
+			<Model name="gate" scale={2.6} />
+			<Model name="banner" scale={2} position={[-1.75, 0, 0.3]} />
+			<Model name="banner" scale={2} position={[1.75, 0, 0.3]} />
+			<Model name="trophy" scale={1.6} position={[0, 2.6, 0]} />
+			<Model name="weaponRack" scale={1.6} position={[1.3, 0, 1.2]} />
 		</>
 	);
 }
 
-const PAPERS = [
-	[-1, 2.25, 0.12],
-	[0, 2.4, -0.06],
-	[1, 2.2, 0.08],
-	[-0.5, 1.45, -0.05],
-	[0.7, 1.45, 0.05],
-];
-
-function QuestBoard({ pal }) {
-	return (
-		<>
-			{[-1.5, 1.5].map((x) => (
-				<mesh key={x} position={[x, 1.4, 0]} castShadow>
-					<cylinderGeometry args={[0.1, 0.12, 2.8, 6]} />
-					<meshStandardMaterial color={pal.trunk} flatShading />
-				</mesh>
-			))}
-			<mesh position={[0, 1.9, 0]} castShadow receiveShadow>
-				<boxGeometry args={[3.4, 2, 0.16]} />
-				<meshStandardMaterial color={pal.wood} flatShading />
-			</mesh>
-			<mesh position={[0, 3, 0]} castShadow>
-				<boxGeometry args={[3.8, 0.18, 0.7]} />
-				<meshStandardMaterial color={pal.roof2} flatShading />
-			</mesh>
-			{PAPERS.map(([x, y, rz], i) => (
-				<mesh key={i} position={[x, y, 0.09]} rotation={[0, 0, rz]}>
-					<boxGeometry args={[0.7, 0.8, 0.02]} />
-					<meshStandardMaterial
-						color={i === 1 ? pal.accent : pal.paper}
-						emissive={i === 1 ? pal.accent : "#000000"}
-						emissiveIntensity={i === 1 ? pal.glow * 0.6 : 0}
-					/>
-				</mesh>
-			))}
-		</>
-	);
+// Projects: a two-storey workshop
+function ProjectHall() {
+	return <Model name="workshop" scale={3.3} />;
 }
 
-function ProjectHall({ pal }) {
-	return (
-		<>
-			<mesh position={[0, 0.15, 0]} receiveShadow castShadow>
-				<boxGeometry args={[4.4, 0.3, 3.6]} />
-				<meshStandardMaterial color={pal.path} flatShading />
-			</mesh>
-			<mesh position={[0, 1.5, -0.3]} castShadow receiveShadow>
-				<boxGeometry args={[3.6, 2.4, 2.6]} />
-				<meshStandardMaterial color={pal.wallAlt} flatShading />
-			</mesh>
-			{[-1.6, -0.55, 0.55, 1.6].map((x) => (
-				<mesh key={x} position={[x, 1.5, 1.4]} castShadow>
-					<cylinderGeometry args={[0.16, 0.18, 2.4, 8]} />
-					<meshStandardMaterial color={pal.wall} flatShading />
-				</mesh>
-			))}
-			<mesh position={[0, 2.85, 0]} castShadow>
-				<boxGeometry args={[4.4, 0.3, 3.6]} />
-				<meshStandardMaterial color={pal.wall} flatShading />
-			</mesh>
-			<mesh position={[0, 3, -0.2]} castShadow>
-				<sphereGeometry args={[1.1, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2]} />
-				<meshStandardMaterial color={pal.roof2} flatShading />
-			</mesh>
-			<mesh position={[0, 1.1, 1.01]}>
-				<boxGeometry args={[1, 1.6, 0.06]} />
-				<meshStandardMaterial color={pal.wood} />
-			</mesh>
-			<mesh position={[0, 2.25, 1.01]}>
-				<boxGeometry args={[2, 0.35, 0.06]} />
-				<meshStandardMaterial
-					color={pal.accent}
-					emissive={pal.accent}
-					emissiveIntensity={pal.glow * 0.8}
-				/>
-			</mesh>
-		</>
-	);
-}
-
+// Contact: a little shop with an awning, a mailbox and a flag
 function PostOffice({ pal }) {
 	return (
 		<>
-			<mesh position={[0, 0.95, -0.2]} castShadow receiveShadow>
-				<boxGeometry args={[2.6, 1.9, 2.2]} />
-				<meshStandardMaterial color={pal.wall} flatShading />
-			</mesh>
-			<mesh position={[0, 2.5, -0.2]} rotation={[0, Math.PI / 4, 0]} castShadow>
-				<coneGeometry args={[2.2, 1.2, 4]} />
-				<meshStandardMaterial color={pal.roof2} flatShading />
-			</mesh>
-			<mesh position={[-0.5, 0.6, 0.91]}>
-				<boxGeometry args={[0.8, 1.2, 0.06]} />
-				<meshStandardMaterial color={pal.wood} />
-			</mesh>
-			<mesh position={[0.55, 1.35, 0.91]}>
-				<boxGeometry args={[0.9, 0.55, 0.06]} />
-				<meshStandardMaterial
-					color={pal.paper}
-					emissive={pal.window}
-					emissiveIntensity={pal.glow * 0.4}
-				/>
-			</mesh>
-			{/* Mailbox */}
-			<group position={[1.1, 0, 1.4]}>
+			<Model name="shop" scale={2.9} />
+			<group position={[1.15, 0, 1.75]}>
 				<mesh position={[0, 0.5, 0]} castShadow>
 					<cylinderGeometry args={[0.07, 0.07, 1, 6]} />
 					<meshStandardMaterial color={pal.trunk} />
@@ -370,24 +237,21 @@ function PostOffice({ pal }) {
 					<boxGeometry args={[0.5, 0.45, 0.7]} />
 					<meshStandardMaterial color={pal.mail} flatShading />
 				</mesh>
-				<mesh position={[0.28, 1.35, 0]}>
-					<boxGeometry args={[0.05, 0.3, 0.12]} />
-					<meshStandardMaterial color={pal.accent} />
-				</mesh>
 			</group>
+			<Model name="flag" scale={1.6} position={[-1.3, 0, 1.6]} />
 		</>
 	);
 }
 
-const MODELS = {
-	profile: { Model: CharacterHouse, labelY: 4.4 },
-	quests: { Model: QuestBoard, labelY: 3.7 },
-	projects: { Model: ProjectHall, labelY: 4.6 },
-	mailbox: { Model: PostOffice, labelY: 3.3 },
+const BUILDINGS = {
+	profile: { Body: CharacterHouse, labelY: 3.2 },
+	quests: { Body: QuestBoard, labelY: 4.1 },
+	projects: { Body: ProjectHall, labelY: 6 },
+	mailbox: { Body: PostOffice, labelY: 3.3 },
 };
 
 function Building({ zone, pal, dark, isNear, onSelect }) {
-	const { Model, labelY } = MODELS[zone.id];
+	const { Body, labelY } = BUILDINGS[zone.id];
 	const [x, , z] = zone.position;
 	return (
 		<group position={[x, 0, z]}>
@@ -405,7 +269,7 @@ function Building({ zone, pal, dark, isNear, onSelect }) {
 					document.body.style.cursor = "";
 				}}
 			>
-				<Model pal={pal} />
+				<Body pal={pal} />
 			</group>
 			{isNear && (
 				<mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.04, 0]}>
@@ -456,6 +320,7 @@ function Player({
 }) {
 	const group = useRef();
 	const body = useRef();
+	const movingRef = useRef(false);
 	const marker = useRef();
 	const held = useRef(new Set());
 	const nearRef = useRef(null);
@@ -547,9 +412,7 @@ function Player({
 		}
 
 		group.current.position.copy(pos);
-		body.current.position.y = moving
-			? Math.abs(Math.sin(state.clock.elapsedTime * 12)) * 0.1
-			: THREE.MathUtils.lerp(body.current.position.y, 0, 0.2);
+		movingRef.current = moving;
 
 		// Which building, if any, is close enough to enter
 		let nearest = null;
@@ -590,28 +453,7 @@ function Player({
 		<>
 			<group ref={group}>
 				<group ref={body}>
-					<mesh position={[0, 0.62, 0]} castShadow>
-						<capsuleGeometry args={[0.3, 0.5, 4, 8]} />
-						<meshStandardMaterial color={pal.player} flatShading />
-					</mesh>
-					<mesh position={[0, 1.28, 0]} castShadow>
-						<sphereGeometry args={[0.27, 12, 10]} />
-						<meshStandardMaterial color={pal.skin} flatShading />
-					</mesh>
-					<mesh position={[0, 1.4, 0]}>
-						<cylinderGeometry args={[0.285, 0.285, 0.08, 12]} />
-						<meshStandardMaterial color={pal.accent2} />
-					</mesh>
-					{[-0.1, 0.1].map((x) => (
-						<mesh key={x} position={[x, 1.3, 0.24]}>
-							<sphereGeometry args={[0.04, 6, 6]} />
-							<meshBasicMaterial color="#111827" />
-						</mesh>
-					))}
-					<mesh position={[0, 0.75, -0.3]} castShadow>
-						<boxGeometry args={[0.38, 0.42, 0.18]} />
-						<meshStandardMaterial color={pal.wood} flatShading />
-					</mesh>
+					<Character moving={movingRef} />
 				</group>
 				<mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.03, 0]}>
 					<circleGeometry args={[0.45, 20]} />
@@ -707,14 +549,15 @@ export default function World({ dark, paused, nearZone, apiRef, onNear, onEnter 
 	const posRef = useRef(new THREE.Vector3(...START));
 	const targetRef = useRef(null);
 	const pendingRef = useRef(null);
-	const { trees, rocks } = useScenery();
+	const { trees, rocks, tufts } = useScenery();
 
 	const colliders = useMemo(
 		() => [
 			...ZONES.map((z) => ({ x: z.position[0], z: z.position[2], r: z.radius })),
 			...trees.map((t) => ({ x: t.x, z: t.z, r: 0.4 * t.s })),
 			...rocks.map((r) => ({ x: r.x, z: r.z, r: r.s * 0.9 })),
-			{ x: 0, z: 0, r: 0.2 },
+			// Fountain
+			{ x: 0, z: 0, r: 1.3 },
 		],
 		[trees, rocks],
 	);
@@ -773,7 +616,16 @@ export default function World({ dark, paused, nearZone, apiRef, onNear, onEnter 
 			<Island pal={pal} onGround={handleGround} />
 			<Plaza pal={pal} />
 			{trees.map((t, i) => (
-				<Tree key={i} t={t} pal={pal} />
+				<Tree key={i} t={t} />
+			))}
+			{tufts.map((t, i) => (
+				<Model
+					key={i}
+					name="grass"
+					position={[t.x, 0, t.z]}
+					rotation={[0, t.rot, 0]}
+					scale={t.s}
+				/>
 			))}
 			{rocks.map((r, i) => (
 				<Rock key={i} r={r} pal={pal} />

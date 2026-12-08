@@ -1,6 +1,6 @@
 // /play: an isometric island where each building opens part of the portfolio.
 // The 3D scene is in World.jsx; this file holds the HUD and content panels.
-import { useCallback, useEffect, useRef, useState } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Canvas } from "@react-three/fiber";
 import { Moon, Sun, X, Home } from "lucide-react";
@@ -155,14 +155,17 @@ export default function GamePage() {
 				gl={{ alpha: true, antialias: true }}
 				camera={{ position: [16, 16, 17.6], zoom: 40, near: 0.1, far: 200 }}
 			>
-				<World
-					dark={darkMode}
-					paused={!!openZone}
-					nearZone={nearZone}
-					apiRef={worldApi}
-					onNear={setNearZone}
-					onEnter={enterZone}
-				/>
+				{/* Models stream in; the HUD is usable meanwhile */}
+				<Suspense fallback={null}>
+					<World
+						dark={darkMode}
+						paused={!!openZone}
+						nearZone={nearZone}
+						apiRef={worldApi}
+						onNear={setNearZone}
+						onEnter={enterZone}
+					/>
+				</Suspense>
 			</Canvas>
 
 			{/* Top bar */}
