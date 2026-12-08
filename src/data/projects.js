@@ -20,12 +20,6 @@ import restaurant1 from '../images/restaurant_app_react01.PNG';
 import restaurant2 from '../images/restaurant_app_react02.PNG';
 import restaurant3 from '../images/restaurant_app_react03.PNG';
 import restaurant4 from '../images/restaurant_app_react04.PNG';
-import sms01 from '../images/SMS01.png';
-import sms02 from '../images/SMS02.png';
-import sms03 from '../images/SMS03.png';
-import sms04 from '../images/SMS04.png';
-import sms05 from '../images/SMS05.png';
-import sms06 from '../images/SMS06.png';
 
 const projects = [
     {
