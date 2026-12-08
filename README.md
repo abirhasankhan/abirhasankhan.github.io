@@ -11,7 +11,6 @@ Welcome to my portfolio! This is a personal portfolio website showcasing my proj
 - [Project Structure](#project-structure)
 - [Available Scripts](#available-scripts)
 - [Deployment](#deployment)
-- [License](#license)
   
 ## Features
 
@@ -102,9 +101,3 @@ In the project directory, you can run:
 This project is deployed on GitHub Pages automatically. Every push to `main` runs the workflow in `.github/workflows/deploy.yml`, which builds the site, adds the `CNAME` for the custom domain `abirkhan.is-a.dev`, and publishes `dist/` to the `gh-pages` branch.
 
 GitHub Pages must be set to serve from the `gh-pages` branch.
-
-## License
-
-This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
-
-
