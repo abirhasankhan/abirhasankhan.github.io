@@ -100,19 +100,23 @@ const ProjectsSection = ({ darkMode }) => {
 											: "text-purple-600"
 									}`}
 								>
-									<a
-										href={project.githubLink}
-										target="_blank"
-										rel="noopener noreferrer"
-										onClick={(e) => e.stopPropagation()} // prevent modal open when clicking link
-										className="font-mono text-sm flex items-center gap-1 group-hover:animate-pulse"
-									>
-										View Code
-										<ExternalLink
-											size={16}
-											className="group-hover:animate-bounce"
-										/>
-									</a>
+									{project.githubLink ? (
+										<a
+											href={project.githubLink}
+											target="_blank"
+											rel="noopener noreferrer"
+											onClick={(e) => e.stopPropagation()} // prevent modal open when clicking link
+											className="font-mono text-sm flex items-center gap-1 group-hover:animate-pulse"
+										>
+											View Code
+											<ExternalLink
+												size={16}
+												className="group-hover:animate-bounce"
+											/>
+										</a>
+									) : (
+										<span />
+									)}
 
 									<span className="font-mono text-sm group-hover:animate-pulse cursor-pointer">
 										[CLICK TO VIEW]

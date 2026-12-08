@@ -105,6 +105,19 @@ const projects = [
         status: "Completed",
         tech: ["React.js", "Tailwind CSS", "Responsive Design", "Animations"],
     },
+    {
+        id: 8,
+        title: "WP Auto Translator",
+        description:
+            "A WordPress plugin that automatically translates posts, pages and custom post types into 60+ languages using the free MyMemory API, with zero API cost.",
+        details:
+            "Includes a language switcher widget and [wat_switcher] shortcode (dropdown, buttons or flags), caches translations in the database to save quota and speed up pages, and can optionally translate admin UI strings.",
+        images: [],
+        year: "2026",
+        category: "Web",
+        status: "Completed",
+        tech: ["WordPress", "PHP", "MyMemory API", "JavaScript"],
+    },
     // {
     //     id: 7,
     //     title: "SMS-assessment (School Management System)",

@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Md. Abir Hasan Khan – CV</title>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+<style>
+  @page { size: A4; margin: 14mm 0 14mm 0; }
+  @page :first { margin-top: 0; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Source Sans 3", "Source Sans Pro", "Segoe UI", Arial, sans-serif;
+    font-size: 10.3pt;
+    line-height: 1.32;
+    color: #111;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  a { color: inherit; }
+
+  /* Header */
+  header { position: relative; padding: 16mm 25mm 4mm 25mm; }
+  header::after {
+    content: ""; position: absolute; right: 25mm; top: 24mm;
+    width: 2px; height: 36mm; background: #111;
+  }
+  h1 { margin: 0; font-size: 36pt; font-weight: 800; line-height: 1.05; letter-spacing: -0.3pt; }
+  .role { font-size: 16pt; margin: 6pt 0 10pt; letter-spacing: 0.2pt; }
+  .contact { font-size: 9.6pt; font-weight: 600; line-height: 1.45; }
+  .contact a { text-decoration: underline; }
+
+  /* Section bars */
+  h2 {
+    margin: 9pt 0 6pt; padding: 4.5pt 25mm;
+    background: #737373; color: #fff;
+    font-size: 12.5pt; font-weight: 700; text-transform: uppercase; letter-spacing: 0.2pt;
+    break-after: avoid;
+  }
+  section > .body { padding: 0 25mm 0 25mm; }
+
+  .summary { padding: 0 2mm; }
+
+  /* Experience */
+  .job-head span:last-child:not(:first-child), .entry-head span:last-child:not(:first-child) { font-weight: 400; }
+  li, .job-head, .job-sub { break-inside: avoid; }
+  .job-head { break-after: avoid; }
+  .job { margin-bottom: 8pt; }
+  .job-head { display: flex; justify-content: space-between; font-weight: 600; font-size: 11pt; }
+  .job-sub { font-size: 9.8pt; color: #444; margin-top: 1pt; }
+  ul { margin: 2pt 0 0; padding-left: 13mm; }
+  li { margin: 0 0 1pt; }
+  ul ul { padding-left: 6mm; list-style: circle; }
+
+  /* Skills */
+  .skills { display: grid; grid-template-columns: 1fr 1fr; column-gap: 7mm; row-gap: 3pt; padding-left: 7mm; }
+  .skills div { display: list-item; list-style: disc; margin-left: 5mm; }
+  .skills b { font-weight: 700; }
+
+  /* Education, projects, certs */
+  .entry { margin-bottom: 6pt; padding-left: 2mm; break-inside: avoid; }
+  .entry-head { display: flex; justify-content: space-between; font-weight: 600; font-size: 11pt; }
+  .entry-sub { font-size: 9.8pt; }
+  .entry p { margin: 1pt 0 0 2mm; }
+  .entry-head a { font-weight: 400; font-size: 10pt; text-decoration: underline; }
+
+  .langs { padding-left: 2mm; }
+  .interests { padding-left: 2mm; }
+  .break { break-before: page; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Md. Abir Hasan Khan</h1>
+  <div class="role">SOFTWARE ENGINEER</div>
+  <div class="contact">
+    Dhaka, Bangladesh | +8801955223121<br>
+    <a href="mailto:ak99.abirkhan@gmail.com">ak99.abirkhan@gmail.com</a> | <a href="https://abirkhan.is-a.dev/">https://abirkhan.is-a.dev/</a>
+  </div>
+</header>
+
+<section>
+  <h2>Professional Summary</h2>
+  <div class="body summary">
+    Software and game developer skilled in full-stack development, custom WordPress plugin engineering, game design,
+    and emerging technologies. Experienced in building scalable, production-ready applications from scratch,
+    integrating third-party APIs, automating manual workflows, and owning projects end to end. Strong background in
+    remote collaboration, agile development, and continuous innovation to drive impactful technical solutions.
+  </div>
+</section>
+
+<section>
+  <h2>Professional Experience</h2>
+  <div class="body">
+
+    <div class="job">
+      <div class="job-head"><span>Junior Developer | XIIA | Denmark · Remote</span><span>Oct 2025 - Present</span></div>
+      <div class="job-sub">Junior Developer (Mar 2026 - Present) · Web Development Intern (Oct 2025 - Feb 2026)</div>
+      <ul>
+        <li>Built and maintain a suite of 10+ custom WordPress plugins extending the LatePoint booking system for Danish clients, including LEGO (via SteamGreen), Bring &amp; Clean, SteamGreen and Steamfox.</li>
+        <li>Developed LatePoint Budget Control (role-based annual credit budgets for LEGO fleet customers with refunds, overages and bulk CSV import) and Booking SmartPlan (a drag-and-drop day planner with live availability checks).</li>
+        <li>Integrated the KeyNest smart-locker API for LEGO car-wash key handover, sending drop-off and pick-up codes by email and Twilio SMS and tracking every job through its stages with WP-Cron.</li>
+        <li>Improved booking conversion with update-safe plugins: mobile sticky price bar, Trustpilot widgets, per-step images, daily booking limits, automatic agent assignment and a Log in / Log out header button.</li>
+        <li>Built a bilingual (Danish/English) multi-step sign-up plugin for Foodime and membership-based video protection for Soundmade (Paid Memberships Pro + Elementor).</li>
+        <li>Kiibee: carried out requirement engineering and designed the PostgreSQL database schema for the new platform, and updated the live Umbraco CMS (C#) website to the design team's new design until the new system is ready.</li>
+        <li>Contributed to the WeWave platform; fixed production issues (password resets, TranslatePress conflicts, calendar availability) and wrote the team's plugin knowledge base and handover documentation.</li>
+      </ul>
+    </div>
+
+    <div class="job">
+      <div class="job-head"><span>Social Media Manager | MADISON FILMS | USA · Remote</span><span>Dec 2025 - Present</span></div>
+      <ul>
+        <li>Managing comprehensive social media strategy and presence across YouTube, TikTok, Facebook, and Instagram for an upcoming children's animated storytelling project.</li>
+        <li>Collaborating directly with writer and film producer Kellie Madison (USA) to build brand awareness and audience engagement ahead of the animated series launch.</li>
+        <li>Creating, curating, and scheduling engaging content tailored to children's educational entertainment audience.</li>
+        <li>Developing and executing marketing strategies to maximize reach and engagement for a growing multimedia brand.</li>
+      </ul>
+    </div>
+
+    <div class="job">
+      <div class="job-head"><span>Software Engineer | Liveincodes | Bangladesh · Remote</span><span>Mar 2025 - Aug 2025</span></div>
+      <ul>
+        <li>Contributed to the Software Development Department, delivering production-grade web applications for clients and internal platforms in a fully remote capacity.</li>
+        <li>Successfully launched three major client projects:
+          <ul>
+            <li>Rickshawandco.com – Restaurant website built with Nuxt.js, Tailwind CSS, and Sanity CMS, deployed on DigitalOcean</li>
+            <li>Rajaranirestaurant.com – High-performance restaurant website optimized for SEO and user experience</li>
+            <li>AmarReview – Full-stack PWA with frontend, backend, and admin panel using Nuxt.js, Tailwind CSS, and Supabase</li>
+          </ul>
+        </li>
+        <li>Took complete ownership of features from conception to deployment, ensuring scalability, performance optimization, and adherence to best practices.</li>
+        <li>Collaborated effectively with cross-functional teams while independently managing production modules.</li>
+        <li>Implemented agile practices, Git workflows, and CI/CD pipelines to ensure reliable and smooth releases.</li>
+      </ul>
+    </div>
+
+    <div class="job">
+      <div class="job-head"><span>Software Engineer | Crystal Composite Ltd | Bangladesh · Hybrid</span><span>Dec 2024 - Feb 2025</span></div>
+      <ul>
+        <li>Spearheaded the development of the company's first in-house automated dyeing solution, replacing inefficient manual Excel-based workflows and significantly improving operational efficiency.</li>
+        <li>Conducted comprehensive requirement engineering through staff and factory worker interviews, documenting existing workflows and designing technical specifications.</li>
+        <li>Architected and implemented the database structure from the ground up using PostgreSQL and Drizzle ORM.</li>
+        <li>Developed and deployed a full-stack ERP system using Node.js, Express, React, and Chakra UI on a VPS infrastructure.</li>
+        <li>Delivered an Alpha version that demonstrably enhanced process tracking, data accuracy, and overall operational efficiency.</li>
+        <li>Owned the complete Software Development Life Cycle (SDLC) from planning and development through testing and deployment.</li>
+      </ul>
+    </div>
+
+  </div>
+</section>
+
+<section>
+  <h2>Skills</h2>
+  <div class="body">
+    <div class="skills">
+      <div><b>Programming Languages:</b> Java, C, C++, C#, JavaScript, TypeScript, Python, PHP</div>
+      <div><b>Web Technologies &amp; Frameworks:</b> React.js, Vue.js, Nuxt.js, Node.js, Express.js, Tailwind CSS</div>
+      <div><b>WordPress &amp; CMS:</b> Custom Plugin Development, LatePoint, Elementor, Paid Memberships Pro, Umbraco, Sanity CMS</div>
+      <div><b>Databases:</b> PostgreSQL, MySQL, Supabase, Drizzle ORM, NoSQL</div>
+      <div><b>APIs &amp; Integrations:</b> REST APIs, KeyNest, Twilio SMS, WP-Cron</div>
+      <div><b>DevOps &amp; Deployment:</b> GitHub, Docker, CI/CD Pipelines, DigitalOcean, VPS Management</div>
+      <div><b>Development Tools &amp; Platforms:</b> Unity, Android Studio, XML</div>
+      <div><b>Methodologies:</b> Agile, SDLC, Requirement Engineering, Technical Documentation</div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Education</h2>
+  <div class="body">
+    <div class="entry">
+      <div class="entry-head"><span>Bachelor of Science in Computer Science and Engineering</span><span>2019 - 2024</span></div>
+      <div class="entry-sub">East West University | Aftabnagar, Dhaka<br>CGPA: 3.06</div>
+    </div>
+    <div class="entry">
+      <div class="entry-head"><span>Higher Secondary Certificate (Science)</span><span>2016 - 2018</span></div>
+      <div class="entry-sub">Govt. Science College | Tejgaon, Dhaka<br>GPA: 3.08</div>
+    </div>
+    <div class="entry">
+      <div class="entry-head"><span>Secondary School Certificate (Science)</span><span>2016</span></div>
+      <div class="entry-sub">Banani Bidyaniketan School &amp; College | Banani, Dhaka<br>GPA: 5.00</div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Research &amp; Publications</h2>
+  <div class="body">
+    <div class="entry">
+      <div class="entry-head"><span>Social Gatherings Through Virtual Reality (VR)</span></div>
+      <div class="entry-sub">East West University | January 2024</div>
+      <p style="margin-left:0;margin-top:6pt">Investigated how Virtual Reality enhances social interactions through immersive environments, examining the technology's design, implementation, and impact on social behavior in the digital age. Focused on redefining human connections through innovative VR applications.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Projects</h2>
+  <div class="body">
+    <div class="entry">
+      <div class="entry-head"><span>Sproz Music Player (WordPress Plugin, PHP)</span><a href="https://github.com/abirhasankhan/sproz-music-player">Link</a></div>
+      <p>Music player plugin with uninterrupted playback across page navigation (AJAX content swap), WaveSurfer.js waveforms, custom MySQL tables, S3/R2 audio hosting and a REST API.</p>
+    </div>
+    <div class="entry">
+      <div class="entry-head"><span>WP Auto Translator (WordPress Plugin, PHP)</span></div>
+      <p>Auto-translates posts, pages and custom post types into 60+ languages via the free MyMemory API, with database caching and a language switcher widget and shortcode.</p>
+    </div>
+    <div class="entry">
+      <div class="entry-head"><span>Social Gatherings Through VR Application (Unity)</span><a href="https://github.com/abirhasankhan/VRsocial">Link</a></div>
+      <p>Developed an immersive VR application that enhances social interaction by bridging physical and geographical gaps, enabling real-time communication, collaboration, and authentic social experiences within interactive virtual environments.</p>
+    </div>
+    <div class="entry">
+      <div class="entry-head"><span>EWU Book Buy &amp; Sell Web Application (PHP)</span><a href="https://github.com/abirhasankhan/ewu-book-buy-sell-website">Link</a></div>
+      <p>Built a secure online marketplace for East West University students to buy and sell used books, featuring user authentication, account verification, book management, and streamlined transaction workflows.</p>
+    </div>
+    <div class="entry">
+      <div class="entry-head"><span>Capstone Management System Web Application (PHP)</span><a href="https://github.com/abirhasankhan/capstone-management-webapp">Link</a></div>
+      <p>Engineered a web-based capstone project management system for East West University, enabling student registration, group formation, faculty monitoring, administrative project allocation, progress tracking, and assessment.</p>
+    </div>
+    <div class="entry">
+      <div class="entry-head"><span>BloodPlus (Android)</span><a href="https://github.com/abirhasankhan/Android-BloodPlus-App">Link</a></div>
+      <p>Developed a mobile application connecting blood donors and recipients during emergencies, featuring Firebase-based authentication and real-time data access, offline support with SQLite, and integrated health tips to boost user engagement.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Certifications</h2>
+  <div class="body">
+    <div class="entry">
+      <div class="entry-head"><span>Project Showcasing Competition</span><span style="font-weight:400">April 2024</span></div>
+      <div class="entry-sub">Issued by East West University</div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Languages</h2>
+  <div class="body langs">
+    <b>English:</b> Business Proficiency<br>
+    <b>Bangla:</b> Native
+  </div>
+</section>
+
+<section>
+  <h2>Professional Interests</h2>
+  <div class="body interests">
+    • Full-Stack Development • WordPress Plugin Development • Game Development • Virtual Reality • Automation &amp; ERP Systems • Remote Collaboration • Emerging Technologies
+  </div>
+</section>
+
+</body>
+</html>

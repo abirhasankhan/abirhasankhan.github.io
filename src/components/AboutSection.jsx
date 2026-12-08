@@ -83,9 +83,17 @@ const experienceTimeline = [
 				],
 			},
 			{
+				category: "Kiibee Platform",
+				points: [
+					"Carried out requirement engineering for the new Kiibee platform, where creators sell e-books, videos and audio, documenting the existing system and its workflows.",
+					"Designed the new system's database schema: 14 PostgreSQL tables covering users, creator content, purchases, rentals, transactions and creator earnings.",
+					"Updated the live Umbraco CMS (C#) website to the design team's new design, keeping the current platform up to date until the new system is ready.",
+				],
+			},
+			{
 				category: "Bug Fixes & Maintenance",
 				points: [
-					"Fixed LatePoint customer password resets with an update-proof must-use plugin.",
+					"Built must-use plugins that keep LatePoint password resets working across updates (switching to WordPress's standard reset link) and add a Log in / Log out header button.",
 					"Resolved a LatePoint + TranslatePress compatibility issue flooding PHP warnings.",
 					"Diagnosed booking-limit and calendar availability issues; kept WordPress core and plugins updated and tested before every deployment.",
 				],
@@ -426,6 +434,7 @@ const AboutSection = ({ darkMode }) => {
 			"WP Plugin Development",
 			"LatePoint",
 			"Elementor",
+			"Umbraco CMS",
 			"Sanity CMS",
 		],
 		databases: [
@@ -546,7 +555,7 @@ const AboutSection = ({ darkMode }) => {
 								{
 									degree: "HSC (Science)",
 									school: "Govt. Science College (2016-2018)",
-									gpa: "GPA: 3.03",
+									gpa: "GPA: 3.08",
 								},
 							].map((edu, index) => (
 								<div key={index} className="group">
