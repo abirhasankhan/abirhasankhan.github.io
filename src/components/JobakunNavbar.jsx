@@ -40,7 +40,9 @@ const JobakunNavbar = ({
 					{/* Back to Portfolio */}
 					<Link
 						to="/"
-						className="transition-all duration-300 font-mono hover:text-pink-600 dark:hover:text-green-300"
+						className={`transition-all duration-300 font-mono ${
+							darkMode ? "hover:text-green-300" : "hover:text-pink-600"
+						}`}
 					>
 						PORTFOLIO
 					</Link>
@@ -95,7 +97,9 @@ const JobakunNavbar = ({
 				>
 					<Link
 						to="/"
-						className="px-2 py-1 rounded hover:bg-purple-100 dark:hover:bg-gray-800"
+						className={`px-2 py-1 rounded ${
+							darkMode ? "hover:bg-gray-800" : "hover:bg-purple-100"
+						}`}
 					>
 						PORTFOLIO
 					</Link>

@@ -6,6 +6,16 @@ const HeroSection = ({ darkMode, scrollToSection }) => {
 	const [displayName, setDisplayName] = useState("");
 	const [titleIndex, setTitleIndex] = useState(0);
 
+	// Random particle positions, generated once so they don't jump on re-render
+	const [particles] = useState(() =>
+		Array.from({ length: 20 }, () => ({
+			left: `${Math.random() * 100}%`,
+			top: `${Math.random() * 100}%`,
+			animationDelay: `${Math.random() * 2}s`,
+			animationDuration: `${2 + Math.random() * 3}s`,
+		})),
+	);
+
 	const titles = [
 		"[CODE SAMURAI] • [LEVEL 99] • [FULL-STACK ARTIFICER]",
 		"[GAME DEVELOPER] • [VR ENTHUSIAST] • [TECH INNOVATOR]",
@@ -40,18 +50,13 @@ const HeroSection = ({ darkMode, scrollToSection }) => {
 		>
 			{/* Animated Particles */}
 			<div className="absolute inset-0 overflow-hidden -z-10">
-				{[...Array(20)].map((_, i) => (
+				{particles.map((p, i) => (
 					<div
 						key={i}
 						className={`absolute w-2 h-2 ${
 							darkMode ? "bg-green-400" : "bg-purple-400"
 						} rounded-full animate-ping`}
-						style={{
-							left: `${Math.random() * 100}%`,
-							top: `${Math.random() * 100}%`,
-							animationDelay: `${Math.random() * 2}s`,
-							animationDuration: `${2 + Math.random() * 3}s`,
-						}}
+						style={p}
 					/>
 				))}
 			</div>
@@ -222,6 +227,7 @@ const HeroSection = ({ darkMode, scrollToSection }) => {
 								key={index}
 								href={btn.href}
 								onClick={btn.action}
+								download={btn.download ? "AbirkhanCV.pdf" : undefined}
 								target={btn.href ? "_blank" : undefined}
 								rel={
 									btn.href ? "noopener noreferrer" : undefined

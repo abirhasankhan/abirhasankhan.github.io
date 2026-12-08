@@ -26,11 +26,12 @@ const FireflyLayer = ({ darkMode, enabled, onUpdateCount }) => {
 		const interval = setInterval(() => {
 			setFireflies((prev) =>
 				prev.map((f) => {
-					let newX = f.x + f.dx;
-					let newY = f.y + f.dy;
-					if (newX < 0 || newX > window.innerWidth) f.dx *= -1;
-					if (newY < 0 || newY > window.innerHeight) f.dy *= -1;
-					return { ...f, x: newX, y: newY };
+					const x = f.x + f.dx;
+					const y = f.y + f.dy;
+					// Bounce off the viewport edges without mutating state
+					const dx = x < 0 || x > window.innerWidth ? -f.dx : f.dx;
+					const dy = y < 0 || y > window.innerHeight ? -f.dy : f.dy;
+					return { ...f, x, y, dx, dy };
 				})
 			);
 		}, 60);
@@ -38,9 +39,11 @@ const FireflyLayer = ({ darkMode, enabled, onUpdateCount }) => {
 		return () => clearInterval(interval);
 	}, [enabled]);
 
+	// Report only when the count changes, not on every movement tick
 	useEffect(() => {
 		if (onUpdateCount) onUpdateCount(fireflies.length);
-	}, [fireflies]);
+		// eslint-disable-next-line react-hooks/exhaustive-deps -- callers pass inline callbacks
+	}, [fireflies.length]);
 
 	const catchFirefly = (id) => {
 		setCaughtIds((prev) => [...prev, id]);
@@ -52,12 +55,14 @@ const FireflyLayer = ({ darkMode, enabled, onUpdateCount }) => {
 	if (!enabled) return null;
 
 	return (
-		<div className="pointer-events-auto fixed inset-0 z-0">
+		// The layer itself ignores clicks so it never blocks page content;
+		// only the fireflies are clickable.
+		<div className="pointer-events-none fixed inset-0 z-0">
 			{fireflies.map((f) => (
 				<div
 					key={f.id}
 					onClick={() => catchFirefly(f.id)}
-					className={`absolute rounded-full cursor-pointer transition-all duration-300 ${
+					className={`pointer-events-auto absolute rounded-full cursor-pointer transition-all duration-300 ${
 						caughtIds.includes(f.id) ? "scale-150 opacity-0" : ""
 					}`}
 					style={{

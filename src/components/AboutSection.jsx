@@ -448,10 +448,10 @@ const AboutSection = ({ darkMode }) => {
 									{item.link ? (
 										<a
 											href={item.link}
-											className={`font-mono hover:${
+											className={`font-mono ${
 												darkMode
-													? "text-cyan-300"
-													: "text-pink-600"
+													? "hover:text-cyan-300"
+													: "hover:text-pink-600"
 											} transition-colors`}
 										>
 											{item.text}

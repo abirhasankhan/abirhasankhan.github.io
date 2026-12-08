@@ -22,7 +22,7 @@ Welcome to my portfolio! This is a personal portfolio website showcasing my proj
 
 ## Demo
 
-You can view the live demo of this portfolio at: [https://abirhasankhan.github.io/](https://abirhasankhan.github.io/)
+You can view the live site at: [https://abirkhan.is-a.dev/](https://abirkhan.is-a.dev/)
 
 ## Technologies Used
 
@@ -39,15 +39,15 @@ To get a local copy up and running, follow these steps.
 ### Prerequisites
 
 Make sure you have the following installed on your local machine:
-- Node.js
+- Node.js 18 or later (CI uses Node 24)
 - npm (Node Package Manager) or yarn
 
 ### Installation
 
 1. **Clone the repository**:
    ```bash
-   git clone https://github.com/abirhasankhan/portfolio.git
-   cd portfolio
+   git clone https://github.com/abirhasankhan/abirhasankhan.github.io.git
+   cd abirhasankhan.github.io
    ```
 
 2. **Install dependencies**:
@@ -66,21 +66,25 @@ To run the project in development mode:
 npm run dev
 ```
 
-Then, open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+Then, open [http://localhost:5173](http://localhost:5173) to view it in your browser.
+
+### Environment Variables (optional)
+
+The contact form uses [EmailJS](https://www.emailjs.com/). Its IDs default to the site's own account; to use a different one, copy `.env.example` to `.env` and fill in the `VITE_EMAILJS_*` values.
 
 ## Project Structure
 
 ```bash
-├── public/                    # Static files
+├── .github/workflows/         # GitHub Actions deploy workflow
+├── public/                    # Static files (CV, favicon, background music)
 ├── src/                       # Source files
 │   ├── assets/                # Assets
-│   ├── components/            # Reusable components (e.g., Header, Footer, Postcard)
-│   ├── context/               # Context API (Theme context for dark/light mode)
-│   ├── data/                  # Project data
-│   ├── images/                # Image folder (for project images)
-│   ├── pages/                 # Pages (e.g., Home, About, Projects, Contact)
-│   ├── App.jsx                # Main app component
-│   └── main.jsx               # Entry point
+│   ├── components/            # Sections and shared UI (Header, Footer, HeroSection, ...)
+│   ├── data/                  # Project data (projects.js)
+│   ├── images/                # Project screenshots and logos
+│   ├── pages/                 # Routed pages (Portfolio, Jobakun, wp-plugin/SprozPlayerPage)
+│   ├── App.jsx                # Layout: navbar, footer, dark mode, music, section scrolling
+│   └── main.jsx               # Entry point and routes (HashRouter)
 └── README.md
 ```
 
@@ -91,19 +95,13 @@ In the project directory, you can run:
 - **`npm run dev`**: Runs the app in development mode.
 - **`npm run build`**: Builds the app for production in the `dist` folder.
 - **`npm run preview`**: Serves the production build locally.
+- **`npm run lint`**: Runs ESLint.
 
 ## Deployment
 
-This project is deployed on GitHub Pages. To deploy it:
+This project is deployed on GitHub Pages automatically. Every push to `main` runs the workflow in `.github/workflows/deploy.yml`, which builds the site, adds the `CNAME` for the custom domain `abirkhan.is-a.dev`, and publishes `dist/` to the `gh-pages` branch.
 
-1. Create a production build by running:
-   ```bash
-   npm run build
-   ```
-
-2. Push the `dist` folder to your GitHub repository on a branch called `gh-pages`.
-
-3. Enable GitHub Pages in your repository settings and set it to use the `gh-pages` branch.
+GitHub Pages must be set to serve from the `gh-pages` branch.
 
 ## License
 

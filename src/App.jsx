@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-import { Outlet } from "react-router-dom";
+import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import Navigation from "./components/Header";
 import Footer from "./components/Footer";
 
 function App() {
+	const location = useLocation();
+	const navigate = useNavigate();
 	const [darkMode, setDarkMode] = useState(false);
 	const [activeSection, setActiveSection] = useState("hero");
 
@@ -51,8 +53,23 @@ function App() {
 		return () => window.removeEventListener("scroll", handleScroll);
 	}, []);
 
+	// After navigating home from another page, scroll to the requested section
+	useEffect(() => {
+		const sectionId = location.state?.scrollTo;
+		if (sectionId) {
+			document
+				.getElementById(sectionId)
+				?.scrollIntoView({ behavior: "smooth" });
+		}
+	}, [location]);
+
 	const scrollToSection = (sectionId) => {
 		setActiveSection(sectionId);
+		if (location.pathname !== "/") {
+			// The sections only exist on the portfolio page
+			navigate("/", { state: { scrollTo: sectionId } });
+			return;
+		}
 		document
 			.getElementById(sectionId)
 			?.scrollIntoView({ behavior: "smooth" });
@@ -76,7 +93,7 @@ function App() {
 			/>
 
 			<div className="flex-grow">
-				<Outlet context={{ darkMode, toggleDarkMode }} />
+				<Outlet context={{ darkMode, toggleDarkMode, scrollToSection }} />
 			</div>
 
 			<Footer darkMode={darkMode} />

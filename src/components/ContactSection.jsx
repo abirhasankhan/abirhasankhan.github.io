@@ -2,7 +2,15 @@ import { useState, useRef } from "react";
 import { Github, Linkedin, Mail, Phone } from "lucide-react";
 import emailjs from "emailjs-com";
 
-
+// EmailJS IDs are public client-side values. They can be overridden with the
+// VITE_EMAILJS_* variables (see .env.example); the defaults keep CI builds working.
+const EMAILJS = {
+	serviceId: import.meta.env.VITE_EMAILJS_SERVICE_ID || "service_z2trwox",
+	templateId: import.meta.env.VITE_EMAILJS_TEMPLATE_ID || "template_b5xrugi",
+	replyTemplateId:
+		import.meta.env.VITE_EMAILJS_REPLY_TEMPLATE_ID || "template_eqf3qbw",
+	publicKey: import.meta.env.VITE_EMAILJS_PUBLIC_KEY || "UZKjb5SR995m26Zzo",
+};
 
 const ContactSection = ({ darkMode }) => {
 	const formRef = useRef(null);
@@ -29,21 +37,22 @@ const ContactSection = ({ darkMode }) => {
 		// 1. Send user message to your email
 		emailjs
 			.sendForm(
-				"service_z2trwox",
-				"template_b5xrugi",
+				EMAILJS.serviceId,
+				EMAILJS.templateId,
 				formRef.current,
-				"UZKjb5SR995m26Zzo"
+				EMAILJS.publicKey
 			)
 			.then(() => {
+				// 2. Send the auto-reply to the visitor
 				return emailjs.send(
-					"service_z2trwox",
-					"template_eqf3qbw",
+					EMAILJS.serviceId,
+					EMAILJS.replyTemplateId,
 					{
 						to_name: formData.name,
 						message: formData.message,
 						to_email: formData.email,
 					},
-					"UZKjb5SR995m26Zzo"
+					EMAILJS.publicKey
 				);
 			})
 			.then(() => {

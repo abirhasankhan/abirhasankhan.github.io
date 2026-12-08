@@ -188,7 +188,7 @@ function Jobakun() {
 			/>
 
 			{/* Custom CSS for mode effects */}
-			<style jsx>{`
+			<style>{`
 				/* Light mode refresh effect */
 				.light-mode-effect::before {
 					content: "";

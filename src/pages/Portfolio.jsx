@@ -1,5 +1,5 @@
 // pages/Portfolio.jsx
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useOutletContext } from "react-router-dom";
 
 import HeroSection from "../components/HeroSection";
@@ -9,41 +9,12 @@ import ContactSection from "../components/ContactSection";
 import FireflyLayer from "../components/FireflyLayer";
 
 const Portfolio = () => {
-	const { darkMode } = useOutletContext();
-	const [activeSection, setActiveSection] = useState("hero");
+	// Active-section tracking and scrolling live in App
+	const { darkMode, scrollToSection } = useOutletContext();
+	// eslint-disable-next-line no-unused-vars -- used by the commented-out firefly toggle/counter below
 	const [firefliesOn, setFirefliesOn] = useState(true);
+	// eslint-disable-next-line no-unused-vars
 	const [firefliesCount, setFirefliesCount] = useState(20);
-
-	useEffect(() => {
-		const handleScroll = () => {
-			const sections = ["hero", "about", "projects", "contact"];
-			const scrollPosition = window.scrollY + 100;
-
-			sections.forEach((section) => {
-				const element = document.getElementById(section);
-				if (element) {
-					const offsetTop = element.offsetTop;
-					const offsetHeight = element.offsetHeight;
-					if (
-						scrollPosition >= offsetTop &&
-						scrollPosition < offsetTop + offsetHeight
-					) {
-						setActiveSection(section);
-					}
-				}
-			});
-		};
-
-		window.addEventListener("scroll", handleScroll);
-		return () => window.removeEventListener("scroll", handleScroll);
-	}, []);
-
-	const scrollToSection = (sectionId) => {
-		setActiveSection(sectionId);
-		document
-			.getElementById(sectionId)
-			?.scrollIntoView({ behavior: "smooth" });
-	};
 
 	return (
 		<div
@@ -102,7 +73,7 @@ const Portfolio = () => {
 			<ProjectsSection darkMode={darkMode} />
 			<ContactSection darkMode={darkMode} />
 
-			<style jsx>{`
+			<style>{`
 				@keyframes slideIn {
 					from {
 						width: 0%;
