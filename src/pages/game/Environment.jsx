@@ -5,7 +5,7 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
-import { seeded } from "./worldmap";
+import { seeded } from "./utils";
 import { DAY_SECONDS, nextWeather } from "./env";
 
 

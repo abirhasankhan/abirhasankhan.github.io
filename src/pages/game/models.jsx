@@ -18,6 +18,11 @@ const MODELS = {
 	weaponRack: `${BASE}arena/weapon-rack.glb`,
 	tree: `${BASE}arena/tree.glb`,
 	character: `${BASE}arena/character-soldier.glb`,
+	sword: `${BASE}arena/weapon-sword.glb`,
+	column: `${BASE}arena/column.glb`,
+	columnBroken: `${BASE}arena/column-damaged.glb`,
+	statue: `${BASE}arena/statue.glb`,
+	bricks: `${BASE}arena/bricks.glb`,
 	grass: `${BASE}platformer/grass.glb`,
 	flag: `${BASE}platformer/flag.glb`,
 };
@@ -112,11 +117,16 @@ function InstancedPart({ part, items, scale, castShadow }) {
 	);
 }
 
-// The player model: idle when standing, walking when moving
-export function Character({ moving }) {
+// The player model: idle when standing, running when moving. In the
+// dungeon it also swings a sword (attack holds a counter that goes up on
+// each swing) and falls over when defeated.
+export function Character({ moving, attack, dead, sword = false }) {
 	const { scene, animations } = useGLTF(MODELS.character);
+	const { scene: swordScene } = useGLTF(MODELS.sword);
 	const { actions } = useAnimations(animations, scene);
 	const current = useRef(null);
+	const lastAttack = useRef(0);
+	const swinging = useRef(0);
 
 	useEffect(() => {
 		scene.traverse((o) => {
@@ -124,14 +134,47 @@ export function Character({ moving }) {
 		});
 	}, [scene]);
 
-	useFrame(() => {
-		const name = moving.current ? "sprint" : "idle";
-		if (current.current === name) return;
-		const next = actions[name] ?? actions.walk;
-		if (!next) return;
-		actions[current.current]?.fadeOut(0.2);
-		next.reset().fadeIn(0.2).play();
+	// Sword in the right hand
+	useEffect(() => {
+		if (!sword) return;
+		const arm = scene.getObjectByName("arm-right");
+		if (!arm) return;
+		const blade = swordScene.clone(true);
+		blade.position.set(-0.02, -0.16, 0.1);
+		blade.rotation.set(Math.PI / 2, 0, 0);
+		blade.scale.setScalar(1.5);
+		arm.add(blade);
+		return () => arm.remove(blade);
+	}, [scene, swordScene, sword]);
+
+	const play = (name, once = false) => {
+		const next = actions[name];
+		if (!next || current.current === name) return;
+		actions[current.current]?.fadeOut(0.12);
+		next.reset();
+		next.setLoop(once ? THREE.LoopOnce : THREE.LoopRepeat, Infinity);
+		next.clampWhenFinished = once;
+		next.fadeIn(0.12).play();
 		current.current = name;
+	};
+
+	useFrame((_, delta) => {
+		if (dead?.current) {
+			play("die", true);
+			return;
+		}
+		if (attack && attack.current !== lastAttack.current) {
+			lastAttack.current = attack.current;
+			swinging.current = 0.35;
+			actions[current.current]?.fadeOut(0.08);
+			current.current = null;
+			play("attack-melee-right", true);
+		}
+		if (swinging.current > 0) {
+			swinging.current -= delta;
+			return;
+		}
+		play(moving.current ? "sprint" : "idle");
 	});
 
 	return <primitive object={scene} scale={2.2} />;

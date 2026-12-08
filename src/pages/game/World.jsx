@@ -1,77 +1,112 @@
-// The open world for the /play page: the village with its four portfolio
-// buildings, the player character and the isometric camera that follows
-// it. The land is in Terrain.jsx, the volcano in Volcano.jsx and the sky,
-// day/night cycle and weather in Environment.jsx.
+// The 3D island for the /play page: terrain, buildings, scenery, the player
+// character and the isometric camera that follows it. The Dungeon Tower at
+// the back leads to the dungeon (see dungeon/). Sky, day/night and weather
+// are in Environment.jsx.
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { Html } from "@react-three/drei";
 import * as THREE from "three";
-import { ZONES, INTERACT_RANGE, approachPoint } from "./zones";
+import {
+	ENTERABLE,
+	INTERACT_RANGE,
+	WALK_RADIUS,
+	ZONES,
+	approachPoint,
+} from "./zones";
 import { palette } from "./palette";
 import { Character, Model } from "./models";
-import Terrain from "./Terrain";
-import Volcano from "./Volcano";
 import Environment from "./Environment";
 import { createEnv, nextWeather } from "./env";
 import {
-	LANDMARKS,
-	REGIONS,
-	VOLCANO,
-	getScenery,
-	groundY,
-	heightAt,
-	isWalkable,
-	regionAt,
-} from "./worldmap";
+	CAMERA_OFFSET,
+	MOVE_KEYS,
+	SCREEN_RIGHT,
+	SCREEN_UP,
+	isTyping,
+	lerpAngle,
+	seeded,
+} from "./utils";
 
-const CAMERA_OFFSET = new THREE.Vector3(16, 16, 16);
 const SPEED = 5.5;
-const SPRINT = 1.8;
 const PLAYER_RADIUS = 0.4;
-// Ground directions that match "up" and "right" on screen
-const SCREEN_UP = new THREE.Vector3(-1, 0, -1).normalize();
-const SCREEN_RIGHT = new THREE.Vector3(1, 0, -1).normalize();
-const MOVE_KEYS = {
-	w: "up",
-	arrowup: "up",
-	s: "down",
-	arrowdown: "down",
-	a: "left",
-	arrowleft: "left",
-	d: "right",
-	arrowright: "right",
-};
 // Every building turns its door towards the camera
 const FACE_CAMERA = Math.PI / 4;
-const BUILDING_SPOTS = ZONES.map((z) => ({
-	x: z.position[0],
-	z: z.position[2],
-	r: z.radius,
-}));
 
-function lerpAngle(from, to, t) {
-	let diff = to - from;
-	while (diff > Math.PI) diff -= Math.PI * 2;
-	while (diff < -Math.PI) diff += Math.PI * 2;
-	return from + diff * t;
+// Tree and rock positions around the edge of the island
+function useScenery() {
+	return useMemo(() => {
+		const rand = seeded(42);
+		const clearOfBuildings = (x, z, gap) =>
+			ENTERABLE.every(
+				(zn) =>
+					Math.hypot(x - zn.position[0], z - zn.position[2]) >
+					zn.radius + gap,
+			);
+		const trees = [];
+		for (let i = 0; i < 600 && trees.length < 26; i++) {
+			const a = rand() * Math.PI * 2;
+			const r = 8.4 + rand() * 3.6;
+			const x = Math.cos(a) * r;
+			const z = Math.sin(a) * r;
+			// Keep the edge nearest the camera clear so trees never hide the player
+			if ((x + z) * Math.SQRT1_2 > 5) continue;
+			if (!clearOfBuildings(x, z, 2.2)) continue;
+			if (trees.some((t) => Math.hypot(x - t.x, z - t.z) < 1.5)) continue;
+			trees.push({
+				x,
+				z,
+				s: 0.8 + rand() * 0.6,
+				kind: rand() < 0.5 ? "pine" : "round",
+				rot: rand() * Math.PI,
+			});
+		}
+		const rocks = [];
+		for (let i = 0; i < 300 && rocks.length < 9; i++) {
+			const a = rand() * Math.PI * 2;
+			const r = 5 + rand() * 6.5;
+			const x = Math.cos(a) * r;
+			const z = Math.sin(a) * r;
+			if (!clearOfBuildings(x, z, 1.5)) continue;
+			if (trees.some((t) => Math.hypot(x - t.x, z - t.z) < 1.2)) continue;
+			if (rocks.some((t) => Math.hypot(x - t.x, z - t.z) < 1.5)) continue;
+			rocks.push({ x, z, s: 0.25 + rand() * 0.35, rot: rand() * Math.PI });
+		}
+		const tufts = [];
+		for (let i = 0; i < 400 && tufts.length < 40; i++) {
+			const a = rand() * Math.PI * 2;
+			const r = 3 + rand() * 9;
+			const x = Math.cos(a) * r;
+			const z = Math.sin(a) * r;
+			if (!clearOfBuildings(x, z, 0.6)) continue;
+			tufts.push({ x, z, s: 0.9 + rand() * 0.8, rot: rand() * Math.PI });
+		}
+		return { trees, rocks, tufts };
+	}, []);
 }
 
-function isTyping(e) {
-	return ["INPUT", "TEXTAREA", "SELECT"].includes(e.target?.tagName);
+// ── Terrain ─────────────────────────────────────────────────────────────────
+
+function Island({ pal, onGround }) {
+	return (
+		<group>
+			<mesh position={[0, -0.6, 0]} receiveShadow onPointerDown={onGround}>
+				<cylinderGeometry args={[12.6, 13.2, 1.2, 12]} />
+				<meshStandardMaterial color={pal.grass} flatShading />
+			</mesh>
+			<mesh position={[0, -0.85, 0]} receiveShadow onPointerDown={onGround}>
+				<cylinderGeometry args={[13.8, 14.4, 1, 12]} />
+				<meshStandardMaterial color={pal.sand} flatShading />
+			</mesh>
+			<mesh position={[0, -1.05, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+				<planeGeometry args={[240, 240]} />
+				<meshStandardMaterial color={pal.water} />
+			</mesh>
+		</group>
+	);
 }
 
-// ── Village ─────────────────────────────────────────────────────────────────
-
-// A warm light that switches on as night falls
-function NightLight({ env, intensity, ...props }) {
-	const ref = useRef();
-	useFrame(() => {
-		ref.current.intensity = intensity * env.current.night;
-	});
-	return <pointLight ref={ref} color="#fbbf24" decay={2} {...props} />;
-}
-
-function Plaza({ pal, env }) {
+// Central plaza with paths to every building and a lantern
+function Plaza({ pal }) {
 	const paths = useMemo(
 		() =>
 			ZONES.map((zone) => {
@@ -110,8 +145,40 @@ function Plaza({ pal, env }) {
 			))}
 			{/* Fountain */}
 			<Model name="fountain" scale={2.2} position={[0, 0.02, 0]} />
-			<NightLight env={env} position={[0, 2, 0]} intensity={16} distance={11} />
+			<pointLight
+				position={[0, 2, 0]}
+				color="#fbbf24"
+				intensity={pal.lantern}
+				distance={10}
+				decay={2}
+			/>
 		</group>
+	);
+}
+
+function Tree({ t }) {
+	return (
+		<Model
+			name="tree"
+			position={[t.x, 0, t.z]}
+			rotation={[0, t.rot, 0]}
+			scale={t.s * 1.5}
+		/>
+	);
+}
+
+function Rock({ r, pal }) {
+	return (
+		<mesh
+			position={[r.x, r.s * 0.4, r.z]}
+			rotation={[0.3, r.rot, 0.2]}
+			scale={r.s}
+			castShadow
+			receiveShadow
+		>
+			<dodecahedronGeometry args={[1, 0]} />
+			<meshStandardMaterial color={pal.rock} flatShading />
+		</mesh>
 	);
 }
 
@@ -160,11 +227,70 @@ function PostOffice({ pal }) {
 	);
 }
 
+// The Dungeon Tower: dark stone, a glowing door and a beacon on top
+function DungeonTower({ pal }) {
+	const orb = useRef();
+	useFrame(({ clock }) => {
+		const t = clock.elapsedTime;
+		orb.current.position.y = 7.3 + Math.sin(t * 1.5) * 0.15;
+		orb.current.rotation.y = t * 0.8;
+	});
+	const stone = "#4b4f63";
+	const glow = "#a855f7";
+	return (
+		<>
+			<mesh position={[0, 0.4, 0]} castShadow receiveShadow>
+				<cylinderGeometry args={[1.9, 2.1, 0.8, 8]} />
+				<meshStandardMaterial color="#3a3d4e" flatShading />
+			</mesh>
+			<mesh position={[0, 3.2, 0]} castShadow receiveShadow>
+				<cylinderGeometry args={[1.25, 1.55, 5, 8]} />
+				<meshStandardMaterial color={stone} flatShading />
+			</mesh>
+			{Array.from({ length: 8 }, (_, i) => {
+				const a = (i / 8) * Math.PI * 2;
+				return (
+					<mesh
+						key={i}
+						position={[Math.cos(a) * 1.3, 5.95, Math.sin(a) * 1.3]}
+						rotation={[0, -a, 0]}
+						castShadow
+					>
+						<boxGeometry args={[0.45, 0.5, 0.35]} />
+						<meshStandardMaterial color={stone} flatShading />
+					</mesh>
+				);
+			})}
+			<mesh position={[0, 6.6, 0]} castShadow>
+				<coneGeometry args={[1.05, 1.6, 8]} />
+				<meshStandardMaterial color="#312e81" flatShading />
+			</mesh>
+			<mesh ref={orb} position={[0, 7.3, 0]}>
+				<octahedronGeometry args={[0.32]} />
+				<meshStandardMaterial color={glow} emissive={glow} emissiveIntensity={2.5} />
+			</mesh>
+			{/* Door and windows face the camera */}
+			<mesh position={[0, 1.2, 1.52]}>
+				<boxGeometry args={[0.9, 1.6, 0.08]} />
+				<meshStandardMaterial color={glow} emissive={glow} emissiveIntensity={1.6} />
+			</mesh>
+			{[2.9, 4.3].map((y) => (
+				<mesh key={y} position={[0, y, 1.38]}>
+					<boxGeometry args={[0.3, 0.55, 0.06]} />
+					<meshStandardMaterial color={pal.window} emissive="#c084fc" emissiveIntensity={1.2} />
+				</mesh>
+			))}
+			<pointLight position={[0, 1.4, 2.4]} color={glow} intensity={6} distance={6} decay={2} />
+		</>
+	);
+}
+
 const BUILDINGS = {
 	profile: { Body: CharacterHouse, labelY: 3.2 },
 	quests: { Body: QuestBoard, labelY: 4.1 },
 	projects: { Body: ProjectHall, labelY: 6 },
 	mailbox: { Body: PostOffice, labelY: 3.3 },
+	dungeon: { Body: DungeonTower, labelY: 8.4 },
 };
 
 function Building({ zone, pal, dark, isNear, onSelect }) {
@@ -225,27 +351,8 @@ function Building({ zone, pal, dark, isNear, onSelect }) {
 const tmpMove = new THREE.Vector3();
 const tmpToTarget = new THREE.Vector3();
 
-// Move if the ground there is walkable; otherwise slide along one axis
-function tryMove(pos, dx, dz) {
-	if (isWalkable(pos.x + dx, pos.z + dz)) {
-		pos.x += dx;
-		pos.z += dz;
-		return true;
-	}
-	if (isWalkable(pos.x + dx, pos.z)) {
-		pos.x += dx;
-		return true;
-	}
-	if (isWalkable(pos.x, pos.z + dz)) {
-		pos.z += dz;
-		return true;
-	}
-	return false;
-}
-
 function Player({
 	pal,
-	env,
 	paused,
 	posRef,
 	targetRef,
@@ -253,37 +360,30 @@ function Player({
 	colliders,
 	onNear,
 	onEnter,
-	onRegion,
 }) {
 	const group = useRef();
+	const body = useRef();
 	const movingRef = useRef(false);
 	const marker = useRef();
 	const held = useRef(new Set());
-	const sprint = useRef(false);
 	const nearRef = useRef(null);
 	const lastDist = useRef(Infinity);
 	const stuckFor = useRef(0);
-	const regionTimer = useRef(0);
 
-	// Keyboard movement (ignored while typing in a form); Shift to run
+	// Keyboard movement (ignored while typing in a form)
 	useEffect(() => {
 		const down = (e) => {
 			if (isTyping(e)) return;
-			if (e.key === "Shift") sprint.current = true;
 			const dir = MOVE_KEYS[e.key.toLowerCase()];
 			if (!dir) return;
 			held.current.add(dir);
 			if (e.key.startsWith("Arrow")) e.preventDefault();
 		};
 		const up = (e) => {
-			if (e.key === "Shift") sprint.current = false;
 			const dir = MOVE_KEYS[e.key.toLowerCase()];
 			if (dir) held.current.delete(dir);
 		};
-		const clear = () => {
-			held.current.clear();
-			sprint.current = false;
-		};
+		const clear = () => held.current.clear();
 		window.addEventListener("keydown", down);
 		window.addEventListener("keyup", up);
 		window.addEventListener("blur", clear);
@@ -311,7 +411,6 @@ function Player({
 			if (keys.has("left")) tmpMove.sub(SCREEN_RIGHT);
 		}
 
-		let far = false;
 		if (tmpMove.lengthSq() > 0) {
 			// Keyboard overrides click-to-move
 			tmpMove.normalize();
@@ -320,7 +419,6 @@ function Player({
 		} else if (!paused && targetRef.current) {
 			tmpToTarget.copy(targetRef.current).sub(pos).setY(0);
 			const dist = tmpToTarget.length();
-			far = dist > 12;
 			// Give up if something blocks the way
 			stuckFor.current = dist > lastDist.current - 0.005 ? stuckFor.current + dt : 0;
 			lastDist.current = dist;
@@ -335,25 +433,20 @@ function Player({
 
 		const moving = tmpMove.lengthSq() > 0;
 		if (moving) {
-			// Long click-to-move trips run automatically
-			const speed = SPEED * (sprint.current || far ? SPRINT : 1);
-			tryMove(pos, tmpMove.x * speed * dt, tmpMove.z * speed * dt);
+			pos.addScaledVector(tmpMove, SPEED * dt);
 			// Slide around buildings, trees and rocks
 			for (const c of colliders) {
 				const dx = pos.x - c.x;
-				if (dx > 3 || dx < -3) continue;
 				const dz = pos.z - c.z;
 				const min = c.r + PLAYER_RADIUS;
 				const d = Math.hypot(dx, dz);
 				if (d < min && d > 0.0001) {
-					const nx = c.x + (dx / d) * min;
-					const nz = c.z + (dz / d) * min;
-					if (isWalkable(nx, nz)) {
-						pos.x = nx;
-						pos.z = nz;
-					}
+					pos.x = c.x + (dx / d) * min;
+					pos.z = c.z + (dz / d) * min;
 				}
 			}
+			const fromCentre = Math.hypot(pos.x, pos.z);
+			if (fromCentre > WALK_RADIUS) pos.multiplyScalar(WALK_RADIUS / fromCentre);
 			group.current.rotation.y = lerpAngle(
 				group.current.rotation.y,
 				Math.atan2(tmpMove.x, tmpMove.z),
@@ -361,26 +454,13 @@ function Player({
 			);
 		}
 
-		// Follow the ground, bridges included
-		pos.y = THREE.MathUtils.lerp(pos.y, groundY(pos.x, pos.z), 1 - Math.exp(-dt * 18));
 		group.current.position.copy(pos);
 		movingRef.current = moving;
-
-		// Which region the player is in
-		regionTimer.current -= dt;
-		if (regionTimer.current <= 0) {
-			regionTimer.current = 0.25;
-			const region = regionAt(pos.x, pos.z);
-			if (region !== env.current.region) {
-				env.current.region = region;
-				onRegion(region);
-			}
-		}
 
 		// Which building, if any, is close enough to enter
 		let nearest = null;
 		let best = Infinity;
-		for (const zone of ZONES) {
+		for (const zone of ENTERABLE) {
 			const d =
 				Math.hypot(pos.x - zone.position[0], pos.z - zone.position[2]) -
 				zone.radius;
@@ -405,7 +485,7 @@ function Player({
 		const target = targetRef.current;
 		marker.current.visible = !!target;
 		if (target) {
-			marker.current.position.set(target.x, groundY(target.x, target.z) + 0.05, target.z);
+			marker.current.position.set(target.x, 0.05, target.z);
 			marker.current.scale.setScalar(
 				1 + 0.15 * Math.sin(state.clock.elapsedTime * 6),
 			);
@@ -415,7 +495,9 @@ function Player({
 	return (
 		<>
 			<group ref={group}>
-				<Character moving={movingRef} />
+				<group ref={body}>
+					<Character moving={movingRef} />
+				</group>
 				<mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.03, 0]}>
 					<circleGeometry args={[0.45, 20]} />
 					<meshBasicMaterial color="#000000" transparent opacity={0.25} />
@@ -429,16 +511,19 @@ function Player({
 	);
 }
 
-// ── Camera and labels ───────────────────────────────────────────────────────
+// ── Camera and effects ──────────────────────────────────────────────────────
 
-function CameraRig({ posRef, env }) {
+function CameraRig({ posRef }) {
 	const { camera, size } = useThree();
 	const focus = useRef(posRef.current.clone());
 
 	// Zoom to fit the screen: closer on desktop, wider on phones
 	useEffect(() => {
-		camera.zoom = THREE.MathUtils.clamp(Math.min(size.width, size.height) / 16, 22, 54);
-		camera.far = 400;
+		camera.zoom = THREE.MathUtils.clamp(
+			Math.min(size.width, size.height) / 15,
+			24,
+			58,
+		);
 		camera.updateProjectionMatrix();
 	}, [camera, size]);
 
@@ -446,54 +531,14 @@ function CameraRig({ posRef, env }) {
 		const k = 1 - Math.exp(-Math.min(delta, 0.05) * 4);
 		focus.current.lerp(posRef.current, k);
 		camera.position.copy(focus.current).add(CAMERA_OFFSET);
-		// The ground shakes near an erupting volcano
-		const p = posRef.current;
-		const near = Math.max(0, 1 - Math.hypot(p.x - VOLCANO.x, p.z - VOLCANO.z) / 32);
-		const shake = env.current.eruption * near * 0.35;
-		if (shake > 0.001) {
-			camera.position.x += (Math.random() - 0.5) * shake;
-			camera.position.y += (Math.random() - 0.5) * shake;
-		}
 		camera.lookAt(focus.current);
 	});
 	return null;
 }
 
-// Floating region names, so there is always somewhere to head for
-function LandmarkLabels({ dark }) {
-	const labels = useMemo(
-		() =>
-			LANDMARKS.filter((l) => l.id !== "village").map((l) => {
-				const [x, z] = l.label;
-				const y = Math.max(heightAt(x, z), heightAt(x + 2.6, z), 0) + 2.2;
-				return { ...l, x, y, z };
-			}),
-		[],
-	);
-	return labels.map((l) => (
-		<Html
-			key={l.id}
-			position={[l.x, l.y, l.z]}
-			center
-			zIndexRange={[9, 0]}
-			style={{ pointerEvents: "none" }}
-		>
-			<div
-				className={`whitespace-nowrap px-2 py-0.5 rounded-full font-mono text-[11px] font-bold border shadow ${
-					dark
-						? "bg-gray-900/70 border-cyan-400/60 text-cyan-200"
-						: "bg-white/80 border-purple-300 text-purple-700"
-				}`}
-			>
-				{REGIONS[l.id].emoji} {REGIONS[l.id].name.toUpperCase()}
-			</div>
-		</Html>
-	));
-}
-
 // ── World ───────────────────────────────────────────────────────────────────
 
-// Start beside the fountain, clear of the building labels
+// Start beside the lantern, clear of the building labels
 const START = [-1.6, 0, 0.4];
 
 export default function World({
@@ -505,35 +550,36 @@ export default function World({
 	onEnter,
 	onClock,
 	onWeather,
-	onRegion,
+	start,
 }) {
 	const pal = palette(false);
-	const posRef = useRef(new THREE.Vector3(...START));
-	const targetRef = useRef(null);
-	const pendingRef = useRef(null);
 	const env = useRef(null);
 	if (!env.current) env.current = createEnv();
 	const clock = useThree((s) => s.clock);
+	const posRef = useRef(new THREE.Vector3(...(start || START)));
+	const targetRef = useRef(null);
+	const pendingRef = useRef(null);
+	const { trees, rocks, tufts } = useScenery();
 
-	const colliders = useMemo(() => {
-		const { trees, rocks } = getScenery(BUILDING_SPOTS);
-		return [
-			...BUILDING_SPOTS,
-			...trees.map((t) => ({ x: t.x, z: t.z, r: 0.35 * t.s })),
+	const colliders = useMemo(
+		() => [
+			...ENTERABLE.map((z) => ({ x: z.position[0], z: z.position[2], r: z.radius })),
+			...trees.map((t) => ({ x: t.x, z: t.z, r: 0.4 * t.s })),
 			...rocks.map((r) => ({ x: r.x, z: r.z, r: r.s * 0.9 })),
 			// Fountain
 			{ x: 0, z: 0, r: 1.3 },
-		];
-	}, []);
+		],
+		[trees, rocks],
+	);
 
 	const walkTo = (x, z) => {
 		targetRef.current = new THREE.Vector3(x, 0, z);
-		pendingRef.current = null;
 	};
 
 	const handleGround = (e) => {
 		if (paused) return;
 		e.stopPropagation();
+		pendingRef.current = null;
 		walkTo(e.point.x, e.point.z);
 	};
 
@@ -543,29 +589,20 @@ export default function World({
 			onEnter(id);
 			return;
 		}
-		const [ax, , az] = approachPoint(ZONES.find((z) => z.id === id));
-		walkTo(ax, az);
+		const [ax, , az] = approachPoint(ENTERABLE.find((z) => z.id === id));
 		pendingRef.current = id;
+		walkTo(ax, az);
 	};
 
-	// Lets the HUD move the player, change the time and the weather
+	// Lets the HUD's quick-travel buttons move the player
 	useEffect(() => {
-		const teleport = (x, z) => {
-			posRef.current.set(x, groundY(x, z), z);
-			targetRef.current = null;
-			pendingRef.current = null;
-		};
 		apiRef.current = {
 			travelTo(id) {
-				const [ax, , az] = approachPoint(ZONES.find((z) => z.id === id));
-				teleport(ax, az);
-			},
-			teleport,
-			walkTo(x, z) {
-				targetRef.current = new THREE.Vector3(x, 0, z);
+				const [ax, , az] = approachPoint(ENTERABLE.find((z) => z.id === id));
+				posRef.current.set(ax, 0, az);
+				targetRef.current = null;
 				pendingRef.current = null;
 			},
-			getPos: () => posRef.current,
 			skipTime() {
 				const e = env.current;
 				e.hour = e.night > 0.5 ? 7 : 19.5;
@@ -579,10 +616,25 @@ export default function World({
 	return (
 		<>
 			<Environment env={env} focusRef={posRef} onClock={onClock} onWeather={onWeather} />
-			<Terrain pal={pal} buildings={BUILDING_SPOTS} onGround={handleGround} />
-			<Volcano env={env} />
-			<Plaza pal={pal} env={env} />
-			{ZONES.map((zone) => (
+
+			<Island pal={pal} onGround={handleGround} />
+			<Plaza pal={pal} />
+			{trees.map((t, i) => (
+				<Tree key={i} t={t} />
+			))}
+			{tufts.map((t, i) => (
+				<Model
+					key={i}
+					name="grass"
+					position={[t.x, 0, t.z]}
+					rotation={[0, t.rot, 0]}
+					scale={t.s}
+				/>
+			))}
+			{rocks.map((r, i) => (
+				<Rock key={i} r={r} pal={pal} />
+			))}
+			{ENTERABLE.map((zone) => (
 				<Building
 					key={zone.id}
 					zone={zone}
@@ -592,11 +644,9 @@ export default function World({
 					onSelect={selectZone}
 				/>
 			))}
-			<LandmarkLabels dark={dark} />
 
 			<Player
 				pal={pal}
-				env={env}
 				paused={paused}
 				posRef={posRef}
 				targetRef={targetRef}
@@ -604,9 +654,8 @@ export default function World({
 				colliders={colliders}
 				onNear={onNear}
 				onEnter={onEnter}
-				onRegion={onRegion}
 			/>
-			<CameraRig posRef={posRef} env={env} />
+			<CameraRig posRef={posRef} />
 		</>
 	);
 }

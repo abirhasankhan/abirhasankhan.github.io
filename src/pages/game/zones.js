@@ -1,7 +1,10 @@
-// The four buildings in the village and the portfolio section each one opens.
+// The four buildings on the island and the portfolio section each one opens.
 // Positions form a diamond on screen: the camera looks from +x/+z, so
 // screen-up is the (-1, 0, -1) direction and screen-right is (1, 0, -1).
 
+export const ISLAND_RADIUS = 13;
+// How far from the centre the player may walk
+export const WALK_RADIUS = 11.6;
 // Distance from a building's edge at which its "enter" prompt appears
 export const INTERACT_RANGE = 1.8;
 
@@ -51,3 +54,17 @@ export function approachPoint(zone, extra = 0.9) {
 	const d = (zone.radius + extra) * Math.SQRT1_2;
 	return [x + d, 0, z + d];
 }
+
+// The tower at the back of the island leads into the dungeon
+export const DUNGEON = {
+	id: "dungeon",
+	name: "Dungeon Tower",
+	label: "DUNGEON",
+	emoji: "🗼",
+	desc: "Enter the dungeon",
+	position: [-10, 0, -3],
+	radius: 1.7,
+};
+
+// Everything the player can walk up to and enter
+export const ENTERABLE = [...ZONES, DUNGEON];
