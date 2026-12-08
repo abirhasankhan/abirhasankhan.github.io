@@ -530,7 +530,7 @@ const AboutSection = ({ darkMode }) => {
 					</h3>
 					<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
 						{Object.entries(skills).map(
-							([category, skillList], index) => (
+							([category, skillList]) => (
 								<div
 									key={category}
 									className={`p-6 rounded-lg ${

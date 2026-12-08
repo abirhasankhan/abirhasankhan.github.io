@@ -122,7 +122,7 @@ const Navigation = ({
 												: "text-purple-400/70"
 										}`}
 									>
-										// my works
+										{"// my works"}
 									</div>
 									{works.map((w) => (
 										<a

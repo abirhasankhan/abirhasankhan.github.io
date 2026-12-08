@@ -1,4 +1,4 @@
-import React, { useRef, useState, useEffect } from "react";
+import { useRef, useState, useEffect } from "react";
 import JobakunNavbar from "../components/JobakunNavbar";
 import { Link } from "react-router-dom";
 import loveImage from "../images/joba/joba01.jpg";

@@ -332,8 +332,8 @@ const ContactSection = ({ darkMode }) => {
 						darkMode ? "text-gray-400" : "text-gray-600"
 					} font-mono text-sm animate-pulse`}
 				>
-					"I do not fear compiler wrath - I am the architect of my own
-					reality" — Abir Khan, "Codemagiica" ༒
+					“I do not fear compiler wrath - I am the architect of my own
+					reality” — Abir Khan, “Codemagiica” ༒
 				</div>
 			</div>
 		</section>

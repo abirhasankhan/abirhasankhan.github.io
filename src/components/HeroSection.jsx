@@ -1,8 +1,15 @@
 import { useState, useEffect } from "react";
 import { Github, Linkedin, Mail } from "lucide-react";
 
+const fullName = "MD. ABIR HASAN KHAN";
+
+const titles = [
+	"[CODE SAMURAI] • [LEVEL 99] • [FULL-STACK ARTIFICER]",
+	"[GAME DEVELOPER] • [VR ENTHUSIAST] • [TECH INNOVATOR]",
+	"[BACKEND WIZARD] • [FRONTEND NINJA] • [DATABASE MASTER]",
+];
+
 const HeroSection = ({ darkMode, scrollToSection }) => {
-	const fullName = "MD. ABIR HASAN KHAN";
 	const [displayName, setDisplayName] = useState("");
 	const [titleIndex, setTitleIndex] = useState(0);
 
@@ -15,12 +22,6 @@ const HeroSection = ({ darkMode, scrollToSection }) => {
 			animationDuration: `${2 + Math.random() * 3}s`,
 		})),
 	);
-
-	const titles = [
-		"[CODE SAMURAI] • [LEVEL 99] • [FULL-STACK ARTIFICER]",
-		"[GAME DEVELOPER] • [VR ENTHUSIAST] • [TECH INNOVATOR]",
-		"[BACKEND WIZARD] • [FRONTEND NINJA] • [DATABASE MASTER]",
-	];
 
 	useEffect(() => {
 		let i = 0;
@@ -127,7 +128,7 @@ const HeroSection = ({ darkMode, scrollToSection }) => {
 									? "bg-purple-400"
 									: "bg-indigo-500",
 							},
-						].map((stat, index) => (
+						].map((stat) => (
 							<div
 								key={stat.label}
 								className={`p-4 rounded transform hover:scale-105 transition duration-300 ${

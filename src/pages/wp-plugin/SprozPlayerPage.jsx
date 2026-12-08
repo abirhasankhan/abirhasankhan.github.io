@@ -1,5 +1,5 @@
 // pages/SprozPlayerPage.jsx
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import { useOutletContext } from "react-router-dom";
 import FireflyLayer from "/src/components/FireflyLayer";
 
@@ -182,7 +182,7 @@ function PlayerMock() {
 							marginBottom: 4,
 						}}
 					>
-						// PLAYLIST
+						{"// PLAYLIST"}
 					</div>
 					<div
 						style={{
@@ -695,7 +695,7 @@ const SprozPlayerPage = () => {
 						<div
 							className={`font-mono text-xs font-bold tracking-widest uppercase mb-3 ${labelColor}`}
 						>
-							// what it does
+							{"// what it does"}
 						</div>
 						<h2
 							className="font-mono font-bold"
@@ -745,7 +745,7 @@ const SprozPlayerPage = () => {
 							<div
 								className={`font-mono text-xs font-bold tracking-widest uppercase mb-3 ${labelColor}`}
 							>
-								// shortcode
+								{"// shortcode"}
 							</div>
 							<h2
 								className="font-mono font-bold"
@@ -789,7 +789,7 @@ const SprozPlayerPage = () => {
 						<div
 							className={`font-mono text-xs font-bold tracking-widest uppercase mb-3 ${labelColor}`}
 						>
-							// architecture
+							{"// architecture"}
 						</div>
 						<h2
 							className="font-mono font-bold"
@@ -843,7 +843,7 @@ const SprozPlayerPage = () => {
 					<div
 						className={`font-mono text-xs font-bold tracking-widest uppercase mb-8 ${labelColor}`}
 					>
-						// tech stack
+						{"// tech stack"}
 					</div>
 					<div className="flex flex-wrap gap-3 justify-center max-w-2xl mx-auto">
 						{stack.map((s, i) => (
@@ -862,7 +862,7 @@ const SprozPlayerPage = () => {
 					<div
 						className={`font-mono text-xs font-bold tracking-widest uppercase mb-6 ${labelColor}`}
 					>
-						// get it
+						{"// get it"}
 					</div>
 					<h2
 						className="font-mono font-bold mb-4"
