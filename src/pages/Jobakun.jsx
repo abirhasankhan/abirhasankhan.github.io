@@ -1,5 +1,6 @@
 import React, { useRef, useState, useEffect } from "react";
 import JobakunNavbar from "../components/JobakunNavbar";
+import { Link } from "react-router-dom";
 import loveImage from "../images/joba/joba01.jpg";
 
 function Jobakun() {
@@ -167,8 +168,8 @@ function Jobakun() {
 					. Every moment with you is special, and I wanted to make
 					this little corner of the internet just for you. 💖
 				</p>
-				<a
-					href="#hero"
+				<Link
+					to="/"
 					className={`px-6 py-3 rounded-lg font-medium transition ${
 						darkMode
 							? "bg-pink-500 text-gray-900 hover:bg-pink-400"
@@ -176,7 +177,7 @@ function Jobakun() {
 					}`}
 				>
 					Go to Hero Section
-				</a>
+				</Link>
 			</div>
 
 			<audio

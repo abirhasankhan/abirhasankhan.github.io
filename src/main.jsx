@@ -17,15 +17,15 @@ createRoot(document.getElementById("root")).render(
 					{/* One-page portfolio */}
 					<Route index element={<Portfolio />} />
 
-					{/* Full separate page */}
-					<Route path="jobakun" element={<Jobakun />} />
-
 					{/* {Plugin route} */}
 					<Route
 						path="/sproz-music-player"
 						element={<SprozPlayerPage />}
 					/>
 				</Route>
+
+				{/* Standalone page: has its own navbar and audio, so it sits outside the App layout */}
+				<Route path="/jobakun" element={<Jobakun />} />
 			</Routes>
 		</Router>
 	</StrictMode>,

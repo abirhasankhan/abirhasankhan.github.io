@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
 import { Github, Linkedin, Mail } from "lucide-react";
 
+const launchDate = new Date("2024-10-01T00:00:00Z");
+
 const Footer = ({ darkMode }) => {
 	const currentYear = new Date().getFullYear();
-
-	const launchDate = new Date("2024-10-01T00:00:00Z");
 
 	const [timeZone, setTimeZone] = useState("UTC");
 	const [uptime, setUptime] = useState("");
@@ -61,7 +61,7 @@ const Footer = ({ darkMode }) => {
 		}, 1000);
 
 		return () => clearInterval(interval);
-	}, [launchDate, timeZone]);
+	}, [timeZone]);
 
 	return (
 		<footer
