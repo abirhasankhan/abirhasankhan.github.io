@@ -31,21 +31,46 @@ const experienceTimeline = [
 			},
 		],
 		summary:
-			"Developing custom web solutions, implementing frontend interfaces and backend business logic for multiple international client projects.",
+			"Building and maintaining custom WordPress solutions for Danish clients: a suite of 10+ in-house plugins extending the LatePoint booking system, third-party API integrations, and the documentation that keeps them maintainable.",
 		highlights: [
 			{
-				category: "Custom WordPress Development",
+				category: "LatePoint Plugin Suite (LEGO × SteamGreen)",
 				points: [
-					"Developed custom WordPress plugins for internal and client platforms.",
-					"Built a custom LatePoint appointment tracking plugin for Steamgreen, Stemfox, and B&C.",
-					"Modified and extended LatePoint widgets to meet advanced business logic requirements.",
+					"Budget Control: role-based annual credit budgets for LEGO fleet customers, with company/private car rules, refunds, overages and bulk CSV import.",
+					"Booking SmartPlan: drag-and-drop day planner to move bookings between times and agents, with availability checks done through LatePoint itself.",
+					"Booking Limits: auto-assigned agents plus daily caps in total and per agent; full days disappear from the customer calendar.",
+					"Edit History and Separate Orders: audit log of who changed a booking and when, and splitting multi-appointment orders into one order each.",
+				],
+			},
+			{
+				category: "KeyNest Integration (LEGO)",
+				points: [
+					"Built an integration for car-wash key handover: every booking creates a key in a KeyNest smart locker.",
+					"Sends drop-off, collection and pick-up codes to customers and cleaners by email and Twilio SMS.",
+					"Tracks each job through its stages by polling the KeyNest API with WP-Cron, with a full admin panel.",
+				],
+			},
+			{
+				category: "Booking UX: Bring & Clean, SteamGreen, Steamfox",
+				points: [
+					"Built LatePoint Custom Enhancements: mobile sticky price bar, Trustpilot widgets and per-step images, configurable per site.",
+					"Customized booking form layouts and ZIP code service-area configuration for each brand.",
+					"Moved earlier core-file edits into update-safe plugins that use only LatePoint and WordPress hooks.",
+				],
+			},
+			{
+				category: "Foodime",
+				points: [
+					"Built a multi-step, bilingual (Danish/English) sign-up plugin for the Foodime AI phone.",
+					"Every sign-up is stored in its own admin section, emailed to the team and confirmed to the customer, with file uploads.",
+					"Works with TranslatePress, Polylang and WPML.",
 				],
 			},
 			{
 				category: "Soundmade Platform",
 				points: [
 					"Implemented a custom authentication system.",
-					"Developed role-based video access control.",
+					"Built a video restriction plugin that gates Elementor videos by Paid Memberships Pro monthly and yearly levels.",
 					"Customized backend permission logic for content protection.",
 				],
 			},
@@ -58,11 +83,18 @@ const experienceTimeline = [
 				],
 			},
 			{
-				category: "Maintenance & QA",
+				category: "Bug Fixes & Maintenance",
 				points: [
-					"Updated WordPress core and plugins.",
-					"Performed full-site testing before deployment.",
-					"Reported bugs and ensured performance stability.",
+					"Fixed LatePoint customer password resets with an update-proof must-use plugin.",
+					"Resolved a LatePoint + TranslatePress compatibility issue flooding PHP warnings.",
+					"Diagnosed booking-limit and calendar availability issues; kept WordPress core and plugins updated and tested before every deployment.",
+				],
+			},
+			{
+				category: "Documentation & Handover",
+				points: [
+					"Wrote a technical knowledge base covering every custom plugin, site configuration and common issue.",
+					"Prepared the website development and maintenance handover document for the team.",
 				],
 			},
 		],
@@ -389,9 +421,32 @@ const AboutSection = ({ darkMode }) => {
 			"Express.js",
 			"HTML",
 			"CSS",
+			"Tailwind CSS",
+			"WordPress",
+			"WP Plugin Development",
+			"LatePoint",
+			"Elementor",
+			"Sanity CMS",
 		],
-		databases: ["PostgreSQL", "MySQL", "NoSQL", "MongoDB"],
-		tools: ["Unity", "Android", "Docker", "GitHub", "CI/CD"],
+		databases: [
+			"PostgreSQL",
+			"MySQL",
+			"NoSQL",
+			"MongoDB",
+			"Supabase",
+			"Drizzle ORM",
+		],
+		tools: [
+			"Unity",
+			"Android",
+			"Docker",
+			"GitHub",
+			"CI/CD",
+			"DigitalOcean",
+			"VPS Deployment",
+			"REST API Integration",
+			"Twilio",
+		],
 		gamedev: ["Unity", "Game Design", "VR Development", "3D Graphics"],
 	};
 
